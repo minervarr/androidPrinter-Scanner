@@ -107,3 +107,16 @@ Three call sites: 0x10013969, 0x10013e6e (IOCTL `0x00041018` = `IOCTL_SCSI_GET_A
 1. `xrefs` on `esdevif.dll` `DeviceIoControl` for the USB IOCTLs.
 2. Decompile `esdevcl.dll` / `esscncl.dll` callers of `DDWrite`/`ISDWrite` to find command constants.
 3. Look in `ModUsd.cab` / `ModExt.cab` for the L365 scanner module that builds the commands.
+
+## Pass 6: legacy ESC/I commands over the NT frame (esdevcl.dll, sha256 7c8f081e...f0c5; ev_71f8204d..., ev_e6f95443..., ev_be06004d..., ev_f460ddc9..., ev_f4f1024c...)
+**NT builder `0x10020ac0`** (decompiled on the fly; exact layout, observed): `4E 54 <type> 00 | 00 0C | <len32 BE> | 00 00 | [param_2 if non-zero] [param_3 if non-zero] [payload]`. `len` = number of optional parameter bytes present + payload length. So a one-byte command is the 13-byte frame `NT 01 00 00 0C 00000001 0000 <cmd>`.
+**Vtable methods of the command object** (vtable `0x1003390c`; entries read from memory):
+| idx | address | role |
+|---|---|---|
+| 7 | 0x10013ca0 | send one raw byte `cmd` as `NT(1, cmd)`; `0x06` (ACK) is swallowed, `0x18` (CAN) triggers an extra call (vtable idx 25 = reply pump) |
+| 8 | 0x10013d00 | if no job-block pending, call reply pump (idx 25) |
+| 9 | 0x10013db0 | **send an ESC command**: calls NT builder as `(type=1, param_2=0x1B, param_3=cmd, data, len)` -> payload `1B <cmd> <data>` |
+| 10 | 0x10013d30 | **send an FS command**: `(type=8, param_2=0x1C, param_3=cmd, data, len)` -> payload `1C <cmd> <data>`; for `W` after a pending job it first flushes the job block |
+So the Windows driver speaks **classic ESC/I** (ESC- and FS-prefixed single-letter commands) wrapped in NT frames, **not** ESC/I-2 text commands.
+**Buffered "parameter" commands:** in method 9, the ESC letters `A B C D H K L M N Q R Z d g m s t z` (0x41 0x42 0x43 0x44 0x48 0x4B 0x4C 0x4D 0x4E 0x51 0x52 0x5A 0x64 0x67 0x6D 0x73 0x74 0x7A) do **not** go on the wire immediately: they set the object's "pending" flag (`+4`), remember the command (`+5`) and are appended to the 1188-byte job block via `FUN_10020bc0(cmd, data, len)`. The block is sent verbatim by `FUN_10021a80` when the command letter `G` (0x47, start scan) or `p` (0x70) arrives (and for FS `W`). Letters `@ ( ) w` clear the block first (`@` = reset). Every other letter (e.g. `I F f ? q`) is sent immediately as `NT(1, 1B <cmd>)`.
+Consistency check with the documented classic ESC/I command set (public SANE `epson` backend; derived): `A` scan area, `R` resolution, `C` colour mode, `D` data format/bit depth, `H` halftone, `Z`/`M`/`B`... gamma/colour correction, `G` start scan, `I` identity, `F`/`f` status/condition, `@` reset. The exact byte layout of the 0x4A4 block (what `FUN_10020bc0` stores per letter) is the next static target.
