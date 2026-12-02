@@ -120,3 +120,28 @@ Three call sites: 0x10013969, 0x10013e6e (IOCTL `0x00041018` = `IOCTL_SCSI_GET_A
 So the Windows driver speaks **classic ESC/I** (ESC- and FS-prefixed single-letter commands) wrapped in NT frames, **not** ESC/I-2 text commands.
 **Buffered "parameter" commands:** in method 9, the ESC letters `A B C D H K L M N Q R Z d g m s t z` (0x41 0x42 0x43 0x44 0x48 0x4B 0x4C 0x4D 0x4E 0x51 0x52 0x5A 0x64 0x67 0x6D 0x73 0x74 0x7A) do **not** go on the wire immediately: they set the object's "pending" flag (`+4`), remember the command (`+5`) and are appended to the 1188-byte job block via `FUN_10020bc0(cmd, data, len)`. The block is sent verbatim by `FUN_10021a80` when the command letter `G` (0x47, start scan) or `p` (0x70) arrives (and for FS `W`). Letters `@ ( ) w` clear the block first (`@` = reset). Every other letter (e.g. `I F f ? q`) is sent immediately as `NT(1, 1B <cmd>)`.
 Consistency check with the documented classic ESC/I command set (public SANE `epson` backend; derived): `A` scan area, `R` resolution, `C` colour mode, `D` data format/bit depth, `H` halftone, `Z`/`M`/`B`... gamma/colour correction, `G` start scan, `I` identity, `F`/`f` status/condition, `@` reset. The exact byte layout of the 0x4A4 block (what `FUN_10020bc0` stores per letter) is the next static target.
+
+## Pass 7: the 1188-byte scan job block, fully mapped (esdevcl.dll `FUN_10020bc0` + 18 setters; observed from decompiler, ev_1c06caf6..., ev_d2364a75..., ev_d5f405f9..., ev_990d3a97..., ev_5b270ead..., ev_06599152..., ev_4825ff75..., ev_e1013112..., ev_2c60fe37..., ev_8ca0e005..., ev_e633839a..., ev_7c17aac8..., ev_900a8544..., ev_98d19658..., ev_6db3f11d..., ev_80bccd77..., ev_67e64ac1..., ev_567a6586...)
+On the first parameter letter, `FUN_10020bc0` initialises the block header `4E 54 02 00 | 00 0C | 00 00 04 98 | 00 00` (**NT type 2, payload 0x498 = 1176 bytes; total 1188 = 0x4A4**), all other bytes zero. Each setter validates the argument length (wrong length or null -> error `0xAB`; unknown letter -> `0xAA`), sets one **presence bit** in a flag byte, and stores the value at a fixed offset. All offsets are from the start of the 1188-byte buffer (header included). The block is sent as-is when `ESC G` (start) or `ESC p` arrives.
+| ESC letter | arg len | presence bit | value offset | note |
+|---|---|---|---|---|
+| `D` | 1 | `[0x0c]` b0 | `0x14` | data format (public ESC/I `ESC D`) |
+| `C` | 1 | `[0x0c]` b1 | `0x15` | colour mode (`ESC C`) |
+| `K` | 1 | `[0x0c]` b2 | `0x16` | |
+| `L` | 1 | `[0x0d]` b0 | `0x1c` | |
+| `Z` | 1 | `[0x0d]` b1 | `0x1d` | |
+| `Q` | 1 | `[0x0d]` b2 | `0x1e` | |
+| `B` | 1 | `[0x0e]` b0 | `0x24` | |
+| `s` | 1 | `[0x0e]` b1 | `0x25` | |
+| `M` | 1 | `[0x0e]` b2 | `0x26` | |
+| `t` | 1 | `[0x0e]` b3 | `0x27` | |
+| `g` | 1 | `[0x0f]` b0 | `0x2c` | |
+| `d` | 1 | `[0x0f]` b1 | `0x2d` | |
+| `N` | 1 | `[0x0f]` b3 | `0x2f` | |
+| `R` | 4 | `[0x10]` b0 | `0x34` | resolution (`ESC R`, two 16-bit values in the public protocol) |
+| `H` | 2 | `[0x10]` b1 | `0x38` | |
+| `A` | 8 | `[0x10]` b2 | `0x3a`..`0x41` | scan area (`ESC A`, four 16-bit values in the public protocol) |
+| `m` | 9 | `[0x10]` b3 | `0x42`..`0x4a` | u32, u32, u8 |
+| `z` | 0x101 | `[0x12]` b0 / b1 / b2 / b3 | `0xA4` (R/r), `0x1A4` (G/g), `0x2A4` (B/b), `0x3A4` (M/m) | 256-byte gamma-style table; first argument byte selects the channel (`R G B M`, either case), table = next 256 bytes. `0x3A4 + 0x100 = 0x4A4` = end of block |
+Unused presence bytes seen in the code: `[0x11]` (never set by these setters), bit 3 of `[0x0d]`/`[0x0f]` bit 2 not used. The value sizes, the flag layout and the total (`0x4A4`) are consistent, so the block layout is **complete as to structure**; the *meaning* of each value (what code means "colour" or "300 dpi") is not yet decoded from the binary and is only suggested by the public ESC/I command letters.
+Consequence for `epsonctl`: a scan request is "build this block, set the presence bits, send `NT 01 ... 1B 47` after it" and can be encoded and unit-tested without hardware; the value meanings still need the live device or `esscncl.dll` callers.
