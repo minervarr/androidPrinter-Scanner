@@ -64,3 +64,56 @@ Discovery and device info are now specifiable from static data: send `EPSON` + `
 - Multi-byte values and length prefixes pass through WS2_32 ordinals 9 (`htons`) and 8 (`htonl`) before being copied, i.e. **big-endian (network order)**. Length-prefixed types use a u16 big-endian length (`htons`) or a 1-byte length depending on the field type id; fixed String fields are truncated or padded to `size`; NullString appends a 0 byte.
 - The field type switch (ids 0..0x11) is not yet mapped to the XML type names, so per-type encodings above are only partly attributed. Unknown: the mapping, and the 0xFF filler appended after the field list (memset 0xff of 1 or 2 bytes unless a mode value is 2).
 - Header bytes 10..13: still unattributed; field data begins at 14.
+
+## Field-type ids and wire encodings (RESOLVED 2026-12-02, static)
+Source: type-name parser `FUN_1008cb60` (0x1008cb60, string compares against the names; sets `CENPCField+0x1c` = type id and `+0x18` = default size) and the encoder switch in `CENPCField::MakePacket` (FUN_1008e130). Evidence: ev_fa238e39... (parser), ev_67369014... (encoder). Static only, unvalidated.
+
+| id | XML type | Default size | Wire encoding written by MakePacket (observed) |
+|----|----------|--------------|-----------------------------------------------|
+| 0 | `Byte` | 1 | one byte, `size` bytes reserved |
+| 1 | `ByteArray` | from `size` attr | raw bytes, truncated to `size`, field space is `size` |
+| 2 | `NullByteArray` | 1 | raw bytes then a 0x00 terminator |
+| 3 | `VarByteArray` | 2 | u16 big-endian length, then bytes |
+| 4 | `VarByteArrayBytePrefix` | 1 | u8 length, then bytes |
+| 5 | `String` | from `size` attr | text bytes truncated to `size`, field space is `size` |
+| 6 | `NullString` | 1 | text then 0x00 |
+| 7 | `VarString` | 2 | u16 BE length (text length only), then text |
+| 8 | `VarStringBytePrefix` | 1 | u8 length, then text |
+| 9 | `LengthString` | 2 | u16 BE length that **includes** the 2-byte prefix (len+2), then text |
+| 10 | `IPV4Address` | 4 | 4 bytes |
+| 11 | `MACAddress` | 6 | 6 bytes |
+| 12 | `ULong` | 4 | `htonl`, big-endian |
+| 13 | `UShort` | 2 | big-endian (helper FUN_1017f910 mode 2) |
+| 14 | `LEUShort` | 2 | little-endian (same helper, mode 1) |
+| 15 | `Password` | variable | u16 BE length + hashed/encoded bytes (via FUN_1008d3e0) |
+| 16 | `CipherKey` | variable | u16 BE length + key bytes |
+| 17 | `WEPKeyInfo` | variable | u16 BE bitmask of key slots, u8 key count, u8 key length, then key bytes concatenated |
+
+Notes
+- Derived: the encodings are inferred from the writer call order in the decompiler output; the reader side (`ExpandPacket`) was not cross-checked yet.
+- After the field list, MakePacket appends 0xFF filler: `size = (field+0x20 != 0) + 1` bytes unless `field+0x20 == 2` (purpose of `+0x20` unknown; likely a terminator/pad mode attribute).
+- Every fixed field is placed at `offset = fieldOffset + 0x0E`; variable fields advance a running offset (`lOffset`).
+
+## Header bytes 8-13 (RESOLVED 2026-12-02, static)
+Observed in the packet class vtable at 0x101f46f4..0x101f4740 (class methods, all in `enstrma.dll`):
+- `FUN_10088c10` (header writer): clear buffer, append `EPSON` (5), append three single bytes (packet accessors +0x1c, +0x20, and the device number, taken from the target property when present), append one more field fetched via accessor +0x24, then set the buffer size to 0x0E (ev_3dd82162...). The decompiler garbles the last append; the 2-byte function id at offsets 8-9 is derived, byte order within it not confirmed.
+- `FUN_10088cf0` (set length): writes `htons(totalSize - 0x0E)` at **offset 12** (2 bytes) (ev_2077e507...).
+- `FUN_10088d50` (get length): reads 2 bytes at offset 12, `ntohs` (ev_dde07625...).
+- `FUN_10088d80` (validate): invalid when `payloadLength + 0x0E != totalSize` (ev_f7cfd4ac...).
+- `FUN_10088db0`: "has a full header" when size > 13 (ev_c6dbbe52...).
+- `FUN_10088dd0`: compares the first 5 bytes with `EPSON` (ev_d481d1ce...). `FUN_10088e90`: reply type check, `(packetType - 0x20) == expected` i.e. reply = request letter + 0x20 (lowercase), ev_f1e42241...
+
+Header layout (static-derived):
+
+| Offset | Size | Field |
+|--------|------|-------|
+| 0 | 5 | `EPSON` |
+| 5 | 1 | packet type letter (`P`,`Q`,`S`,`I`; replies lowercase = +0x20) |
+| 6 | 1 | device type |
+| 7 | 1 | device number (`FF` = broadcast) |
+| 8 | 2 | function id (e.g. `0000`, `0010`) |
+| 10 | 2 | **not written by the header writer** (zero if the buffer is zero-initialised; unverified, treat as reserved/0) |
+| 12 | 2 | payload length, big-endian = total size - 14 |
+| 14 | n | field data |
+
+See also `analysis/izenstrmapi-dll.md`: the scanner DLL carries a plain-text copy of the ENPC definitions plus SNMPv1 request OIDs and an Epson SLP probe (`protocol/izenstrmapi-packetformat.xml`).

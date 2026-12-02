@@ -1,9 +1,12 @@
 # STATUS (updated 2026-12-02): read this first after a context reset
 
-Everything below is static analysis only. No printer is available, so every protocol claim is "static-derived, unvalidated" until hardware validation (phase 7). Nothing is committed in either repo; ask the user before using `git_wrapper commit`.
+Everything below is static analysis only. No printer is available, so every protocol claim is "static-derived, unvalidated" until hardware validation (phase 7). Ask the user before each `git_wrapper commit`.
 
 ## Where we are
-Phase 4 (Ghidra analysis of the transport DLLs) is in progress. Provider: Ghidra 12.2 at `EPSON_DECOMP/work/tools/ghidra_12.2_PUBLIC` + system JDK 25, set in the `rea` entry of `~/.claude.json` (backups `.bak-ghidra122`, `.bak-jdk25`). The gshock tools are untouched.
+Phase 4 (Ghidra analysis) is in progress. Provider: Ghidra 12.2 at `EPSON_DECOMP/work/tools/ghidra_12.2_PUBLIC` + system JDK 25, set in the `rea` entry of `~/.claude.json` (backups `.bak-ghidra122`, `.bak-jdk25`). The gshock tools are untouched.
+Git: both repos were committed on 2026-12-02 with `git_wrapper commit` (umbrella: workspace + analysis; `epsonctl/`: scaffold). Work after that commit (ENPC type/header notes, scanner notes, this roadmap) is uncommitted; ask before committing again.
+
+**Resume here (new conversation):** open `EPSON_DECOMP/work/extracted/cab/Driver/Scanner/Driver/EsCore.cab/EsciRes.dll` (then `esdevif.dll`, `esdevcl.dll`, `esscncl.dll`) with REA `open_binary`, and find the ESC/I command bytes, the scan network port (1865 expected, unobserved) and the USB endpoint use. REA tool notes: `search_strings`/`search_procedures` take `pattern` (+ `mode` literal|regex); `procedure_pseudo_code`/`read_function_instructions` take `procedure`; `read_bytes` takes `address`+`length`; `xrefs` takes `address`. Do not use `detail: "summary"` when you need rows. Notes go in `EPSON_DECOMP/work/analysis/` (one per module, observed/derived/unknown, with evidence ids).
 
 ## Done (verified, with evidence in `EPSON_DECOMP/work/`)
 - [x] **Phase 1 Scaffold.** `epsonctl/` (own git repo, `main`) with `epsonctl_core` C11 skeleton (`ec_transport`, `ec_version`, `version_test`; `make test` passes 1/1). Submodules: `framework/{App_shell,Vk_Canvas_Lb_LAW}`, `archive_engine`, `libusb`. Workspace `.gitignore` covers `binariesAndMore/`, `epsonctl/`, `work/extracted/`, `work/evidence/`.
@@ -11,25 +14,27 @@ Phase 4 (Ghidra analysis of the transport DLLs) is in progress. Provider: Ghidra
 - [x] **Phase 3 Feature ledger** (first pass): `work/analysis/feature-ledger.md`, `work/analysis/transport-first-pass.md`.
 - [x] **Phase 4a `enstrma.dll`** (`work/analysis/enstrma-dll.md`): SNMP direct path (community `epson`, vendor OID `1.3.6.1.4.1.1248.1.2.2.1.1.1.4`), module engine, socket wrappers.
 - [x] **ENCM container format decoded** (`work/tools/encm_to_xml.py`): string table + big-endian node stream; attribute values are bitwise-NOT. `enres200.dat`, `E_UPNFL0.DAT` and the 102 KB image embedded in `enstrma.dll` all decode to XML (`work/protocol/*.xml`, `protocol/carved/`).
-- [x] **ENPC discovery protocol** (`work/protocol/enpc-discovery.md`, `enpc-formats.md`): UDP 3289, broadcast 255.255.255.255, TTL 1, 3 tries; 73 packet formats with field names/types/sizes; header `EPSON`+type+deviceType+deviceNumber+function, 14 bytes, data at offset 14; integers big-endian (`htons`/`htonl`, taken from the WS2_32 ordinals 8/9 without a separate check).
+- [x] **Scanner discovery** (`analysis/izenstrmapi-dll.md`): ENPC + SNMPv1 + Epson SLP; plain-text definitions in `protocol/izenstrmapi-packetformat.xml`. `L365.ds` is a TWAIN loader stub; L365 USB PID `08D2` (`analysis/l365-scanner-driver.md`).
+- [x] **ENPC discovery protocol** (`work/protocol/enpc-discovery.md`, `enpc-formats.md`): UDP 3289, broadcast 255.255.255.255, TTL 1, 3 tries; 73 packet formats with field names/types/sizes; header `EPSON`+type+deviceType+deviceNumber+function(2)+reserved(2)+payload length BE(2) = 14 bytes, data at offset 14; 18 field types mapped to wire encodings; integers big-endian (`htons`/`htonl`, taken from the WS2_32 ordinals 8/9 without a separate check).
 
 ## Open items inside what is already analysed
-- [ ] Header bytes 10-13 (probably payload length + reserved) and the 0xFF filler after the field list.
-- [ ] Map the `MakePacket`/`ExpandPacket` field-type ids (0-0x11) to the XML type names (`LengthString`, `NullString`, `PasswordHash`, ...).
+- [x] Header bytes 10-13 resolved: 12-13 = payload length (BE, total-14); 10-11 not written by the writer (assume 0). The 0xFF filler after the field list is still unexplained.
+- [x] Map the `MakePacket` field-type ids (0-0x11) to the XML type names: done, table in `protocol/enpc-discovery.md` (reader side `ExpandPacket` not yet cross-checked).
 - [ ] Decode the ENCM trailer (name/offset tables after the node stream).
 - [ ] The `ENEE`-magic resources (`enres300..315.dat`), probably encrypted UI.
 - [ ] Contents of the `DirectContents*` octet string, how `hoge` is substituted, whether SNMPv3 is used.
+- [ ] Cross-check `ExpandPacket` (reader side) against the `MakePacket` encodings; vendor id 0x04B8 from the driver `.inf` files; SLP transport (UDP 427?) and flags 0x2000.
 
 ## Next steps (in order)
-1. **Finish ENPC unknowns** (the open items above). Enough to write a codec; do the header and type-id mapping first.
+1. **Remaining ENPC unknowns** (open items above): low priority, none blocks a codec.
 2. **4b Standard protocols** (user chose ENPC first): SNMP Printer-MIB/HOST-RESOURCES, mDNS/Bonjour, raw 9100/LPR, WSD. Check what the DLLs really use; do not assume.
-3. **4c Scanner transport**: `IZENSTRMAPI.dll` (same ENCM engine), `IZERR_PORT_*`, TCP port and USB path; then `L365.ds` / `EsciRes.dll` for ESC/I command bytes, handshake and scan parameter table.
+3. **4c Scanner transport**: `IZENSTRMAPI.dll` is analysed (`analysis/izenstrmapi-dll.md`: discovery via ENPC + SNMPv1 + SLP, plain-text packet definitions carved). `L365.ds` is only a TWAIN loader stub (`analysis/l365-scanner-driver.md`); L365 USB PID is `08D2`. **Next:** `EsciRes.dll`, `esdevif.dll`, `esdevcl.dll`, `esscncl.dll` for ESC/I command bytes, scan data port and USB endpoints; decode `ES0116.dti`.
 4. **4d Print side**: `ebapi7.dll`, `ebpnet6.dll`, `E_*` modules for ESC/P-R framing, compression and raster headers; decode the `EBGetStatus` octet string (ink levels, errors).
 5. **4e Remaining packages**: unpack the MSIs (EEM.msi, DownloadNavigator Setup.msi, EpsonNetPrint Setupx86/x64.msi); update the feature ledger.
 6. **Phase 5 Protocol spec + vectors** in `epsonctl_core/spec/` from the decoded layouts. Can start for ENPC now because it needs no more analysis than the open items.
 7. **Phase 6 Core codecs + tests, then CLI, GUI, Android**: first the ENCM reader and the ENPC codec (hardware-free tests from the decoded formats), then the transport via `platform/posix_net`.
 8. **Phase 7 Hardware validation** when a printer exists: capture the Windows driver's traffic and compare.
-- [ ] Ask the user about committing the scaffold in `epsonctl/` and the umbrella repo (`.gitignore`, `AGENTS.md`, `EPSON_DECOMP/`, `docs/`) with `git_wrapper commit`.
+- [ ] Commit the post-2026-12-02 notes in the umbrella repo when the user agrees.
 
 ## Facts about the binary
 - `binariesAndMore/L365_Win_Package_1.1APS_GM.exe`: 134,633,760 bytes, PE32 x86, WinZip self-extractor, sha256 213c9a68...2d9. Never modified.

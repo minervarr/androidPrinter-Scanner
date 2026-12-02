@@ -1,0 +1,122 @@
+<PacketFormat>
+<ENPC>
+<Function deviceType="00" function="0000">
+<Command name="00-0000P" packetType="P" />
+<Command name="00-0000Q" packetType="Q" />
+</Function>
+<Function deviceType="00" function="0000">
+<Command name="00-0000p" packetType="p" />
+<Command name="00-0000q" packetType="q" />
+<Field name="NICName" size="32" type="String" />
+<Field name="NICTYPE" size="4" type="ULong" />
+<Field name="NICVersionH" size="2" type="UShort" />
+<Field name="NICVersionF" size="2" type="UShort" />
+<Field name="MACAddress" size="6" type="MACAddress" />
+<Field name="NICProtocol" size="4" type="ULong" />
+<Field name="NICEnableProtocol" size="4" type="ULong" />
+<Field name="ENPCVersion" size="1"  type="Byte" result="E000" />
+<Field name="NICPhysicalType" size="1"  type="Byte" result="E000" />
+<Field name="EncryptionMode" size="1"  type="Byte" result="E000" />
+<Field name="EncryptionType" size="1"  type="Byte" result="E000" />
+<Field name="SupportDevice" size="4"  type="ULong" result="E000" />
+</Function>
+<Function deviceType="00" function="0010">
+<Command name="00-0010Q" packetType="Q" />
+</Function>
+<Function deviceType="00" function="0010">
+<Command name="00-0010q" packetType="q" />
+<Field name="EnableIP" size="1" type="Byte" />
+<Field name="MACAddress" size="6" type="MACAddress" />
+<Field name="NICAutoIP" size="2" type="UShort" />
+<Field name="IPAddress" size="4" type="IPAddress" />
+<Field name="SubnetMask" size="4" type="IPAddress" />
+<Field name="Gateway" size="4" type="IPAddress" />
+<Field name="NICSupportIP" size="2" type="UShort" />
+</Function>
+<Function deviceType="00" function="0011">
+<Command name="00-0011Q" packetType="Q" />
+</Function>
+<Function deviceType="00" function="0011">
+<Command name="00-0011q" packetType="q" />
+<Field name="DNSRequest" size="1" />
+<Field name="DomainType" size="1" />
+<Field name="HostName" size="63" />
+<Field name="DomainName" size="252" />
+</Function>
+<Function deviceType="02" function="0000">
+<Command name="02-0000Q" packetType="Q" />
+</Function>
+<Function deviceType="02" function="0000">
+<Command name="02-0000q" packetType="q" />
+<Field name="ConnectType" size="1" type="Byte" />
+<Field name="ChannelInfo" size="2" type="UShort" />
+<Field name="DeviceID" size="500" type="LengthString" />
+<Field name="ModeName" size="501" type="NullString" />
+</Function>
+<Function deviceType="04" function="0000">
+<Command name="04-0000Q" packetType="Q" />
+</Function>
+<Function deviceType="04" function="0000">
+<Command name="04-0000q" packetType="q" />
+<Field name="MACAddress" size="6" type="MACAddress" />
+<Field name="ConnectType" size="1" type="Byte" />
+<Field name="ChannelInfo" size="2" type="UShort" />
+<Field name="DeviceID" size="500" type="LengthString" />
+<Field name="ModeName" size="501" type="NullString" />
+</Function>
+</ENPC>
+<SNMPv1>
+<RequestPDU name="Default" type="0" community="epson">
+</RequestPDU>
+<RequestPDU name="epPrtDeviceId" type="1" community="epson">
+<Object oid="1.3.6.1.4.1.1248.1.2.2.1.1.1.1" type="OBJECT IDENTIFIER" /></RequestPDU>
+<OIDAlias oid="1.3.6.1.4.1.1248.1.2.2.1.1.1.1" alias="epPrtDeviceIdAlias" />
+<RequestPDU name="epPrinterName" type="1" community="epson">
+<Object oid="1.3.6.1.4.1.1248.1.2.2.1.1.1.2" type="OBJECT IDENTIFIER" /></RequestPDU>
+<OIDAlias oid="1.3.6.1.4.1.1248.1.2.2.1.1.1.2" alias="epPrinterNameAlias" />
+<RequestPDU name="hrDeviceName" type="1" community="epson">
+<Object oid="1.3.6.1.2.1.25.3.2.1.3" type="OBJECT IDENTIFIER" /></RequestPDU>
+<OIDAlias oid="1.3.6.1.2.1.25.3.2.1.3" alias="hrDeviceNameAlias" />
+<RequestPDU name="GetSupportDevice" type="1" community="epson">
+<Object oid="1.3.6.1.4.1.1248.1.1.3.1.1.44" type="INTEGER" /></RequestPDU>
+<RequestPDU name="NICAutoIP" type="1" community="epson">
+<Object oid="1.3.6.1.4.1.1248.1.1.3.1.1.21" type="INTEGER" /></RequestPDU>
+<OIDAlias oid="1.3.6.1.4.1.1248.1.1.3.1.1.21" alias="NICAutoIPAlias" />
+<RequestPDU name="epPrinterStatus" type="1" community="epson">
+<Object oid="1.3.6.1.4.1.1248.1.2.2.1.1.1.4" type="OBJECT IDENTIFIER" /></RequestPDU>
+<OIDAlias oid="1.3.6.1.4.1.1248.1.2.2.1.1.1.4" alias="epPrinterStatusAlias" />
+<RequestPDU name="Default_Get" type="0" community="epson">
+</RequestPDU>
+<RequestPDU name="Default_GetNext" type="1" community="epson">
+</RequestPDU>
+</SNMPv1>
+<EpsonSLP>
+<AttrRqst name="Probe" flags="2000" language="en" url="service:p-nd.1248">
+<Tag name="x-1248-p-nd:*" />
+<Tag name="x-1248-p-ver" />
+<Tag name="x-1248-p-dev:*" />
+</AttrRqst>
+<AttrRply>
+<Attribute name="x-1248-p-ver" type="String"/>
+<Attribute name="x-1248-p-nd:srv" type="String"/>
+<Attribute name="x-1248-p-nd:mac" type="String"/>
+<Attribute name="x-1248-p-nd:ip" type="String"/>
+<Attribute name="x-1248-p-nd:ipreso" type="String"/>
+<Attribute name="x-1248-p-nd:hn" type="String"/>
+<Attribute name="x-1248-p-nd:ipn" type="String"/>
+<Attribute name="x-1248-p-nd:proto" type="String"/>
+<Attribute name="x-1248-p-nd:mng-proto" type="String"/>
+<Attribute name="x-1248-p-dev:no" type="Integer"/>
+<Attribute name="x-1248-p-dev:1:sn" type="String"/>
+<Attribute name="x-1248-p-dev:1:srv" type="String"/>
+<Attribute name="x-1248-p-dev:1:pn" type="String"/>
+<Attribute name="x-1248-p-dev:1:did" type="String"/>
+<Attribute name="x-1248-p-nd:ip:v4:addr" type="String"/>
+<Attribute name="x-1248-p-nd:ip:v6:addr" type="String"/>
+<Attribute name="x-1248-p-nd:ip:v4:reso" type="Integer"/>
+<Attribute name="x-1248-p-nd:ip:v6:reso" type="Integer"/>
+<Attribute name="x-1248-p-nd:ip:v4:mngproto" type="Integer"/>
+<Attribute name="x-1248-p-nd:ip:v6:mngproto" type="Integer"/>
+</AttrRply>
+</EpsonSLP>
+</PacketFormat>
