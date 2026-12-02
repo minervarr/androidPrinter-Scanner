@@ -1,0 +1,65 @@
+# Live observations from the real L365 (first hardware contact, 2026-12-02)
+
+Everything below was **observed on the user's own printer** over Wi-Fi/LAN (read-only requests; user approved reads and a dust-pattern scan with no paper). Personal identifiers (serial number, MAC, SSID, hostname, host IP) are deliberately redacted from this file because the repo is pushed to GitHub. The raw SNMP walk stays in the session scratchpad, not in the repo.
+
+## Reachability and services
+- Printer answers ICMP; TCP open: **80, 443** (web UI, `Server: EPSON_Linux UPnP/1.0 Epson UPnP SDK/1.0`), **515** (LPR), **1865** (scanner channel), **9100** (raw print). Closed/filtered: 631 (no IPP), 3289 (ENPC is UDP, not tested), 9101/9102.
+- Static analysis predicted 1865 for scanning (`esispd.dll`, `htons(0x749)`): **confirmed**.
+
+## Web UI (`http://<ip>/`)
+- Root redirects to `/PRESENTATION/HTML/TOP/INDEX.HTML`; printer info at `/PRESENTATION/HTML/TOP/PRTINFO.HTML`.
+- Model string `L365 Series`; firmware shown as `RD22IB 16.73` (matches SNMP `16.73.RD22IB`). Status text "Available.".
+- Ink: four tanks (C, M, Y, BK) each drawn as `<div class='tank_3rd'>`; the level is a CSS class, no number in the HTML. All four were `tank_3rd` (presumably the top band) while the ST2 level byte below was `0x69` for all four. **Mapping `tank_3rd` <-> `0x69` is a coincidence of one sample, not established.**
+
+## SNMP v1, community `public` (UDP 161; own stdlib client)
+- `sysDescr` = "EPSON Built-in 11b/g/n Print Server"; `hrDeviceDescr.1` = "EPSON L365 Series".
+- Standard Printer-MIB marker-supplies (`1.3.6.1.2.1.43.11.1.1.*`) and `43.12`, `43.18`: **empty**. Ink must come from the Epson subtree.
+- Epson enterprise subtree `1.3.6.1.4.1.1248` returns 242 objects. Branches: `1.1.3.1.*` network/print-server settings (address, mask, gateway, name, Wi-Fi), `1.2.2.*` printer.
+- `1.3.6.1.4.1.1248.1.2.2.1.1.1.1.1` = IEEE 1284 device ID:
+  `MFG:EPSON;CMD:ESCPL2,BDC,D4,D4PX,ESCPR1,END4;MDL:L365 Series;CLS:PRINTER;DES:EPSON L365 Series;CID:EpsonRGB;FID:FXN,DPN,WFA,ETN,AFN,DAN,WRA;RID:00;DDS:022500;ELG:0E64;`
+  -> the printer advertises **ESCPR1 (ESC/P-R)**, BDC (status), D4/D4PX (Dot4), ESCPL2, END4. This confirms the print-language guess from the static analysis.
+- `...1.2.2.2.1.1.2.1.{1..4}` firmware versions `16.73.RD22IB[.FY14]`; `...3.1.{1..4}` names `Main FW`, `Firmware`, `ROM1`, `ROM2`.
+- `1.3.6.1.4.1.1248.1.2.2.1.1.1.4.1` = **the live `@BDC ST2` status record (110 bytes)**, readable by anyone on the LAN with no print channel needed.
+
+### `@BDC ST2` record layout (observed; field meanings for 0x01/0x0f partly derived)
+Framing (observed, sums exactly): `"@BDC ST2\r\n"` + `u16 LE length (=0x0062, 98)` + 98 bytes of fields, each `id(1) len(1) data(len)`.
+Sample (serial redacted as `58`):
+```
+40 42 44 43 20 53 54 32 0d 0a | 62 00 |
+01 01 04 | 06 02 01 00 | 0f 0d 03 03 01 69 04 02 69 05 03 69 01 00 69 |
+10 03 01 09 4e | 13 01 01 | 19 0c 00 00 00 00 00 75 6e 6b 6e 6f 77 6e |
+24 02 00 00 | 28 04 ff 01 00 00 | 2f 01 01 |
+36 14 ff ff ff ff ff ff ff ff 27 42 00 00 89 42 00 00 7a 01 00 00 |
+37 05 02 00 00 00 00 | 40 0a 58 58 58 58 58 58 58 58 58 58
+```
+| id | len | observed value | reading |
+|---|---|---|---|
+| 0x01 | 1 | `04` | printer status; printer was idle and the web UI said "Available". Epson public docs list 04 = idle (derived, not verified against other states) |
+| 0x06 | 2 | `01 00` | unknown |
+| 0x0f | 13 | `03` + 4 x `{a b c}` = `03 01 69`, `04 02 69`, `05 03 69`, `01 00 69` | ink table: first byte = entry size 3. Second byte of each entry runs 01,02,03,00 = C,M,Y,BK order of the web page (**inferred**). Third byte `0x69` equal for all (full tanks?). First byte (3,4,5,1) unknown |
+| 0x10 | 3 | `01 09 4e` | unknown |
+| 0x13 | 1 | `01` | unknown |
+| 0x19 | 12 | `00 00 00 00 00 "unknown"` | contains the ASCII text `unknown`; meaning unknown |
+| 0x24 | 2 | `00 00` | unknown |
+| 0x28 | 4 | `ff 01 00 00` | unknown |
+| 0x2f | 1 | `01` | unknown |
+| 0x36 | 20 | `ff`x8, `27 42 00 00`, `89 42 00 00`, `7a 01 00 00` | three LE u32: 16935, 17033, 378 (counters? unknown) |
+| 0x37 | 5 | `02 00 00 00 00` | unknown |
+| 0x40 | 10 | ASCII, printer serial number | **identifier; never committed** |
+Next: vary printer state (cover open, paper out, low ink) to label fields; cross-check with the static ST parser once found.
+
+## Scanner channel, TCP 1865 (observed on the wire)
+- The scanner **speaks first**: on connect it sends an `IS` frame `49 53 80 00 30 0c <len32 BE> 00 00 <payload>` (type `0x80`, header byte 4 = `0x30`, byte 5 = header size 0x0C). Idle banner payload (len 5): `01 02 00 00 00`.
+- Replies to a request use type `0xA0 + request type` (`a0` for `20`, `a1` for `21`) with header byte 4 = `0x30`.
+- **Lock request** `IS 21 00 00 0c 00000007 0000 | 01 a0 04 <u32 BE>` -> reply `IS a1 00 30 0c 00000001 0000 | 06` (ACK). So `0x21/0` is a lock/acquire with a u32 argument (timeout; meaning of 0 unknown) - this matches static finding "payload `01 A0 04` + u32".
+- **Data write** `IS 20 00 00 0c 00000014 0000 | u32 len=0x0c | u32 replyLen=0x40 | "INFOx0000000"` -> reply header `IS a0 00 30 0c 00000040 0000` (payload length = the reply length I asked for). The 64-byte body did not arrive within 0.7 s; this is **not yet understood** (not resolved before the session ended; a retry hit the busy state below).
+- `0x21/1` sent without a lock: connection closed by the scanner.
+- **Busy banner**: with another/own session holding the scanner, the banner payload becomes `01 02 81 00 01 01 00 04 <ipv4 of holder>` (len 12), after which the scanner closes the connection. The holder address was this host.
+- Hazard found: my lock used `u32 = 0`. After my session ended unread, the scanner kept reporting this host as the holder for >3 minutes. **Do not send a lock with timeout 0 again** until the unlock/expiry behaviour is understood; always read the full reply body and send unlock `21/1`.
+- ESC/I-2 command framing is only a hypothesis here (the open-source SANE `epsonds` backend uses 4-letter commands such as `INFO` + `x` + 7 hex digits inside type-0x20 writes); this is a lead, not an observation.
+
+## Second lock incident and what it taught (same day)
+- After a power cycle the banner returned to idle (`01 02 00 00 00`), so **the lock is held in the scanner and only a power cycle cleared it**.
+- Retried with `lock(timeout=10)` -> ACK (`a1 ... 06`), then `20/0` with `u32 len=12, u32 replyLen=0x1000, "INFOx0000000"`. **No reply header at all within 10 s** (earlier run with replyLen=0x40 got an `a0` header with payload length 0x40 and no body). An unlock sent while that request was pending timed out, and the scanner went back to the busy banner (holder = this host) and stayed there. An unlock from a fresh connection is ignored (connection closed right after the busy banner).
+- Conclusions: (1) lock timeout argument does not release the lock after a session ends in a bad state; (2) never send an unanswered `20/0`; (3) **the Windows scanner modules contain no ESC/I-2 text command strings (`INFO`, `CAPA`, `STAT`, ...)**, so the `INFOx0000000` request had no support in the driver's own protocol and should not be repeated. The driver's `20/0`, `22/0`, `22/1` blocks use binary `(u32 a, u32 b, data)` records and NT-framed legacy single-byte commands instead (see `scan-network-esispd.md`).
+- Next hardware step must be driven by those driver frames (e.g. the `NT` legacy identity commands `I`, `F`, `?`) after a fresh power cycle, and each session must end with a verified unlock and a banner check.
