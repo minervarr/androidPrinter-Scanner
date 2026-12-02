@@ -1,0 +1,66 @@
+# ENPC discovery (EpsonNet Setup framework), static-derived, unvalidated
+
+Source: `extracted/zip/Network/EpsonNetSetup/Resources/Framework/enres200.dat` (ENCM container).
+Dump: `protocol/enres200.tokens.txt`, made by `tools/encm_dump.py` (flat tokens; tree structure not yet resolved).
+
+## Observed (decoded constants, token offsets in enres200.dat)
+| Constant | Value | Offset |
+|---|---|---|
+| `Port_ENPC` | **3289** (UDP, module `ENMDENPC` over `ENMDSock`, `socketMode` UDP, `castType` broadcast/unicast) | 0xd48d |
+| `Address_Broadcast` | `255.255.255.255` | 0xd4ae |
+| `LocalNetworkTTL` | 1 | 0xd4be |
+| `DefaultProbe_RetryCount` / `_RetryInterval` | 3 / 10000 (unit not stated; ms is likely) | 0xd4d0 |
+| `CablelessSetupProbe_RetryCount` / `_RetryInterval` | 1200 / 500 | 0xd50b |
+| `RebootPolling_*` | max timeout, recv interval 5000, timeout list `-1,5000` | 0xd555 |
+| Modules | `ENMDProbe`, `ENMDExecFunc`, `ENMDRebootPolling`, `ENMDENPC`, `ENMDSock` | 0xd5c6 |
+
+Packet-format ids (`ENPC.<class>_<function>`): 00_0000, 0005, 0007, 0008, 0010, 0017, 0040, 0041, 0052, 0056-005A, 0064, 0065, 0069, 006B, 006C, 0080, 0081, 0093, 0094, 0096, 0100, 0110, 0111; 01_0001; 02_0000/0001; 03_0000/0001; 04_0000; 05_0000/0011/0013; 07_0000/0010/0020/0030/0100.
+The functions map to the ids: `CheckUnicast_*` 0010, `GetSupportInformation_*` 0100, `GetListInfo_*` 0005/0008/0017/0007/0041, `GetPowerMgmtState_*` 0041, `ExecutePowerMgmtCommand_*` 0111, `GetDetail_Unicast` 0064, `IsWLanSetting` 0069, `IsSetupInfo` 006B.
+Format 00_0000 (device info reply) fields: NICName (String 32), NICTYPE (ULong), NICVersionH (UShort), NICVersionF, NICProtocol, NICEnableProtocol (Byte), SupportDevice (default 0).
+
+## Derived
+- Discovery = a UDP broadcast on port 3289 with TTL 1, a short reply window and 3 tries. Replies carry the NIC and device info fields above. That is the "find the printer" feature for the Android app, without SNMP.
+- The `ENPC.00_xxxx` ids look like (class, function) pairs, and the sent packet likely carries them in a header.
+
+## Unknown (do not guess)
+- The packet **header** (magic, length, command encoding, byte order). It is not in the container. Next: the `CENPCPacketFormat::MakePacket` and `CENPCField::MakePacket` code in `enstrma.dll` (string refs at 0x101f4ac8) and the ENPC send path.
+- Field offsets and sizes beyond the first ones (the container layout beyond name/size/type is unresolved).
+- Whether the L365 answers ENPC (needs a printer).
+
+## Header hunt, progress (2026-12-02)
+- Observed: no `EPSON` magic exists as a code constant in `enstrma.dll` (byte search 45 50 53 4F 4E hits only path/vendor strings), and it is not NOT-encoded in `enres200.dat`.
+- Observed: `FUN_100862c0` (CENPC::Request, call site 0x100862f5) is a generic loop over a packet list (events `EVENT_START_PACKETLIST`, `EVENT_DONE_ONE_PACKET`) that dispatches to a virtual method at vtable +0x60. `FUN_10087b10` (CENPCPacketFormat loader, 0x10087bd0) builds formats from the container nodes `deviceType`, `function`, `propertyPath`, `version`, `forceEncrypts`, `SendDataFormat`, `RecvDataFormat`.
+- Derived: the header is probably produced by the virtual at +0x60 (a `MakePacket` implementation) or by `CENPCPacket`. Not yet read.
+- Alternative route: the ENPC wire format is documented indirectly by the container's `SendDataFormat`/`RecvDataFormat` entries (`IS`/`is` tags). Next: resolve the node tree in `tools/encm_dump.py` so those entries can be read per format.
+
+## Container survey (2026-12-02)
+- Observed: only `enres200.dat` and `E_UPNFL0.DAT` are `ENCM` (protocol script) containers. `enres300..315.dat` start with `ENEE` and are not NOT-encoded text; they are likely encrypted UI/string resources (not analysed).
+- Observed: in `enres200.dat` most `Field` entries carry only a name (and `propertyPath` like `ENPC.00_0010.IPAddress`); explicit `size`/`type` appear only on the first few fields of 00_0000 (`NICName` String 32, `NICTYPE` ULong, `NICVersionH` UShort, `NICProtocol`/`NICEnableProtocol` Byte). Types seen: String, ULong, UShort, Byte, IPAddress, Reserved. So byte widths for most fields are not in this file's text tokens; they may be encoded in the binary bytes my text tokenizer treats as separators (`?` lines), which needs the real loader to read reliably.
+- Decision pending: continue reversing the loader (high effort) versus relying on standard protocols for the Android app (SNMP/mDNS/IPP/raw 9100) and using ENPC only as an optional extra.
+
+## RESOLVED (2026-12-02): ENCM container format and packet header
+Status: static-derived, unvalidated against a device. Tools: `tools/encm_to_xml.py`, `tools/enpc_layout.py`.
+
+### ENCM container = serialized XML DOM (observed by decoding; both files decode with a balanced element stack)
+- 0x00 `ENCM`, version u32 LE = 1; zero padding to 0x50 (header fields at 0x40 not interpreted).
+- 0x50: **string table**, entries are 1-byte length + bytes, terminated by a zero-length entry. Tag and attribute names are stored plain; **attribute values are stored bitwise-NOT**.
+- Then `02` decl-version and `03` encoding (u16 BE length + text; `1.0`, `utf-8`), then the node stream, all u16 big-endian:
+  `10 idx` start element, `11 idx` end element, `20 name val` attribute (value NOT-decoded), `22 name` attribute with empty value (inferred), `30 len bytes` text node (whitespace).
+- A trailer after the stream (zero byte at 0xd409 in enres200) holds more data (name/offset tables, strings `IsFY08`, `ENCMScripts.ens`) not decoded yet.
+- Loader: class `CENCMApiConfig` (vtable 0x101f182c); `enstrma.dll` loads `.xml`, `.bin`, or an **embedded 102,285-byte ENCM image at 0x10255670** (carved to `protocol/carved/enstrma_embedded.encm`, decoded XML `enstrma_embedded.xml`: the `DIRECTSRC` GetData/SetData/Result templates for the SNMP-direct path). Loader entry FUN_1001f570.
+- Decoded XML: `protocol/enres200.dat.xml` (ENPC for EpsonNet Setup) and `protocol/E_UPNFL0.DAT.xml` (driver side). Field layout tables: `protocol/enpc-formats.md` (41+32 packet formats).
+
+### ENPC packet header (observed in code; partially resolved)
+- Receive check FUN_10088dd0 compares the first 5 bytes with `EPSON` (so the magic is **"EPSON"**).
+- Header writer FUN_10088c10 writes, in order: `EPSON` (5), packetType char (1), deviceType (1), deviceNumber (1; 0 when the target has none; `FF` is used for broadcast probe), then a 2-byte value (function id), and sets the data start offset to **0xE (14)**. So the header is 14 bytes; bytes 10..13 are not yet attributed (likely payload length and reserved), **unknown**.
+- Packet types: `P` broadcast request, `Q` unicast request, `S`/`I` set requests (unicast/broadcast), replies are lowercase (`p`,`q`,`s`,`i`). In the XML `SendDataFormat packetType="IS"` and `RecvDataFormat packetType="pq"` list which request/reply letters share a layout.
+- Field encodings: Byte 1, UShort 2, ULong 4, MACAddress 6, IPV4Address 4, String(size) fixed, NullString, LengthString, ByteArray, VarByteArrayBytePrefix, plus PasswordHash/CipherKey/WEPKeyInfo (Wi-Fi setup). Byte order of UShort/ULong is **unknown** (the XML does not say); check the Field expand/make code (0x1008e172 CENPCField::MakePacket/ExpandPacket).
+
+### Consequence
+Discovery and device info are now specifiable from static data: send `EPSON` + `P` to UDP 255.255.255.255:3289 with function 00/0000 (probe) or 00/0007, 02/0001 etc. (`GetListInfo_Broadcast`), parse `pq` replies with the field tables. Not validated; byte order and header bytes 10..13 still unknown.
+
+### Byte order (observed in `CENPCField::MakePacket`, FUN_1008e130 @0x1008ef8a)
+- Field data is placed at `lOffset = fieldOffset + 0xE` in the packet buffer (confirms the 14-byte header).
+- Multi-byte values and length prefixes pass through WS2_32 ordinals 9 (`htons`) and 8 (`htonl`) before being copied, i.e. **big-endian (network order)**. Length-prefixed types use a u16 big-endian length (`htons`) or a 1-byte length depending on the field type id; fixed String fields are truncated or padded to `size`; NullString appends a 0 byte.
+- The field type switch (ids 0..0x11) is not yet mapped to the XML type names, so per-type encodings above are only partly attributed. Unknown: the mapping, and the 0xFF filler appended after the field list (memset 0xff of 1 or 2 bytes unless a mode value is 2).
+- Header bytes 10..13: still unattributed; field data begins at 14.

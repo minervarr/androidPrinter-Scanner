@@ -1,0 +1,74 @@
+<!-- decl 2: 1.0 --><!-- decl 3: utf-8 --><DIRECTSRC>
+<FORMAT name="GETDATA">
+	<TEMPLATE name="TEMPLATE">
+		<GetData>
+			<DataInfo>
+				<Data>
+				</Data>
+			</DataInfo>
+		</GetData>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_NORMAL">
+					<Group></Group>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_MIME">
+					<Group></Group>
+	</TEMPLATE>
+</FORMAT>
+
+<FORMAT name="GETDATARESOPONSE">
+	<TEMPLATE name="TEMPLATE">
+		<GetDataResponse>
+			<Result></Result>
+			<ResultEx></ResultEx>
+			<DataInfo>
+				<Data>
+				</Data>
+			</DataInfo>
+		</GetDataResponse>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_NORMAL">
+		<Group></Group>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_MIME">
+		<Group></Group>
+	</TEMPLATE>
+</FORMAT>
+
+<FORMAT name="SETDATA">
+	<TEMPLATE name="TEMPLATE">
+		<SetData>
+			<DataInfo>
+				<Data>
+				</Data>
+			</DataInfo>
+		</SetData>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_NORMAL">
+					<Group></Group>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_MIME">
+					<Group></Group>
+	</TEMPLATE>
+</FORMAT>
+
+<FORMAT name="SETDATARESOPONSE">
+	<TEMPLATE name="TEMPLATE">
+		<SetDataResponse>
+			<Result></Result>
+			<ResultEx></ResultEx>
+			<DataInfo>
+				<Data>
+				</Data>
+			</DataInfo>
+		</SetDataResponse>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_NORMAL">
+		<Group></Group>
+	</TEMPLATE>
+	<TEMPLATE name="DATA_MIME">
+		<Group></Group>
+	</TEMPLATE>
+</FORMAT>
+
+</DIRECTSRC>

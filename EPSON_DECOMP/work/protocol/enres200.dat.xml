@@ -1,0 +1,1421 @@
+<!-- decl 2: 1.0 --><!-- decl 3: utf-8 --><ENPC>
+  <KeyProperty name="ENPCVersion" propertyPath="ENPCVersion"></KeyProperty>
+  <KeyProperty name="NICPhysicalType" propertyPath="NICPhysicalType"></KeyProperty>
+  <KeyProperty name="DeviceNumber" propertyPath="DeviceNumber"></KeyProperty>
+  <KeyProperty name="EncryptionMode" propertyPath="EncryptionMode"></KeyProperty>
+  <KeyProperty name="EncryptionType" propertyPath="EncryptionType"></KeyProperty>
+  <KeyProperty name="MACAddress" propertyPath="MACAddress"></KeyProperty>
+  <KeyProperty name="CipherType" propertyPath="ENPC.CipherType"></KeyProperty>
+
+  
+  <PacketList name="Probe">
+    <Function deviceType="00" function="0000" packetType="P" saveDeviceNumber="true" deviceNumber="FF"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CheckUnicast_Unicast">
+    <Function deviceType="00" function="0000" packetType="Q" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0010" packetType="Q" onUnsupported="false"></Function>
+  </PacketList>
+  <PacketList name="CheckUnicast_Broadcast">
+    <Function deviceType="00" function="0000" packetType="P" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0010" packetType="P" onUnsupported="false"></Function>
+  </PacketList>
+
+  
+  <PacketList name="GetSupportInformation_Unicast">
+    <Function deviceType="00" function="0100" packetType="S" forceSetup="true" onUnsupported="false" condition="IsExtendENPCVersionCheck"></Function>
+  </PacketList>
+  <PacketList name="GetSupportInformation_Broadcast">
+    <Function deviceType="00" function="0100" packetType="I" forceSetup="true" onUnsupported="false" condition="IsExtendENPCVersionCheck"></Function>
+  </PacketList>
+
+  
+  <PacketList name="GetListInfo_Unicast">
+    <Function deviceType="00" function="0005" packetType="Q" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0008" packetType="Q" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0010" packetType="Q" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0017" packetType="Q" onUnsupported="false" condition="IsSupportIPConflict"></Function>
+    <Function deviceType="00" function="0040" packetType="Q" onUnsupported="false" condition="IsSupportStorage"></Function>
+    <Function deviceType="00" function="0110" packetType="Q" onUnsupported="false" condition="IsSupportPowerMgmtFunction"></Function>
+    <Function deviceType="02" function="0000" packetType="Q" onUnsupported="false" condition="IsSupportPrinter"></Function>
+    <Function deviceType="03" function="0001" packetType="Q" onUnsupported="false" condition="IsSupportPOSPrinter"></Function>
+    <Function deviceType="03" function="0000" packetType="Q" onUnsupported="false" condition="IsSupportPOSPrinter"></Function>
+    <Function deviceType="04" function="0000" packetType="Q" onUnsupported="false" condition="IsSupportScannerAndScanServer"></Function>
+    <Function deviceType="05" function="0000" packetType="Q" onUnsupported="false" condition="IsSupportStorage"></Function>
+  </PacketList>
+  <PacketList name="GetListInfo_Broadcast">
+    <Function deviceType="00" function="0007" packetType="P" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0008" packetType="P" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0010" packetType="P" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0017" packetType="P" onUnsupported="false" condition="IsSupportIPConflict"></Function>
+    <Function deviceType="00" function="0041" packetType="P" onUnsupported="false" condition="IsSupportStorage"></Function>
+    <Function deviceType="00" function="0110" packetType="P" onUnsupported="false" condition="IsSupportPowerMgmtFunction"></Function>
+    <Function deviceType="02" function="0001" packetType="P" onUnsupported="false" condition="IsSupportPrinter"></Function>
+    <Function deviceType="03" function="0001" packetType="P" onUnsupported="false" condition="IsSupportPOSPrinter"></Function>
+    <Function deviceType="04" function="0000" packetType="P" onUnsupported="false" condition="IsSupportScannerAndScanServer"></Function>
+    <Function deviceType="05" function="0000" packetType="P" onUnsupported="false" condition="IsSupportStorage"></Function>
+  </PacketList>
+
+  
+  <PacketList name="GetPowerMgmtState_Unicast">
+    <Function deviceType="00" function="0110" packetType="Q" onUnsupported="false" condition="IsSupportPowerMgmtFunction"></Function>
+  </PacketList>
+  <PacketList name="GetPowerMgmtState_Broadcast">
+    <Function deviceType="00" function="0110" packetType="P" onUnsupported="false" condition="IsSupportPowerMgmtFunction"></Function>
+  </PacketList>
+
+  
+  <PacketList name="ExecutePowerMgmtCommand_Unicast">
+    <Function deviceType="00" function="0111" packetType="C" condition="IsSupportPowerMgmtCommand"></Function>
+  </PacketList>
+  <PacketList name="ExecutePowerMgmtCommand_Broadcast">
+    <Function deviceType="00" function="0111" packetType="C" condition="IsSupportPowerMgmtCommand"></Function>
+  </PacketList>
+
+  
+  <PacketList name="GetDetail_Unicast">
+    <Function deviceType="00" function="0000" packetType="Q"></Function>
+    <Function deviceType="00" function="0008" packetType="Q" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0010" packetType="Q" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0017" packetType="Q" onUnsupported="false" condition="IsSupportIPConflict"></Function>
+    <Function deviceType="00" function="0040" packetType="Q" onUnsupported="false" condition="IsSupportStorage"></Function>
+    <Function deviceType="00" function="0064" packetType="Q" onUnsupported="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0069" packetType="Q" onUnsupported="false" condition="IsWLanSetting"></Function>
+    <Function deviceType="00" function="006B" packetType="Q" onUnsupported="false" condition="IsSetupInfo"></Function>
+    <Function deviceType="00" function="0093" packetType="Q" onErrorWithData="false" errorWithDataOK="false" onUnsupported="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0094" packetType="Q" onUnsupported="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0096" packetType="Q" onUnsupported="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0080" packetType="Q" onUnsupported="false" condition="IsSupportWindowsRallyFunction"></Function>
+    <Function deviceType="00" function="0081" packetType="Q" onUnsupported="false" condition="IsSupportWSDFunction"></Function>
+    <Function deviceType="05" function="0011" packetType="Q" onUnsupported="false" condition="IsSupportNotExtendStorage"></Function>
+    <Function deviceType="05" function="0013" packetType="Q" onUnsupported="false" condition="IsSupportExtendStorage"></Function>
+    <Function deviceType="01" function="0001" packetType="Q" onUnsupported="false" condition="IsSupportPrintServer"></Function>
+  </PacketList>
+  <PacketList name="GetDetail_Broadcast">
+    <Function deviceType="00" function="0000" packetType="P"></Function>
+    <Function deviceType="00" function="0008" packetType="P" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0010" packetType="P" onUnsupported="false"></Function>
+    <Function deviceType="00" function="0017" packetType="P" onUnsupported="false" condition="IsSupportIPConflict"></Function>
+    <Function deviceType="00" function="0041" packetType="P" onUnsupported="false" condition="IsSupportStorage"></Function>
+    <Function deviceType="00" function="0064" packetType="P" onUnsupported="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0069" packetType="P" onUnsupported="false" condition="IsWLanSetting"></Function>
+    <Function deviceType="00" function="006B" packetType="P" onUnsupported="false" condition="IsSetupInfo"></Function>
+    <Function deviceType="00" function="0093" packetType="P" onTimeout="false" onUnsupported="false" onErrorWithData="false" errorWithDataOK="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0094" packetType="P" onUnsupported="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0096" packetType="P" onUnsupported="false" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0080" packetType="P" onUnsupported="false" condition="IsSupportWindowsRallyFunction"></Function>
+    <Function deviceType="00" function="0081" packetType="P" onUnsupported="false" condition="IsSupportWSDFunction"></Function>
+    <Function deviceType="05" function="0011" packetType="P" onUnsupported="false" condition="IsSupportNotExtendStorage"></Function>
+    <Function deviceType="05" function="0013" packetType="P" onUnsupported="false" condition="IsSupportExtendStorage"></Function>
+    <Function deviceType="01" function="0001" packetType="P" onUnsupported="false" condition="IsSupportPrintServer"></Function>
+  </PacketList>
+
+  
+  <PacketList name="RefreshSSIDList_Unicast">
+    <Function deviceType="00" function="005A" packetType="C" condition="IsSupportSSIDList_Refresh"></Function>
+  </PacketList>
+  <PacketList name="RefreshSSIDList_Broadcast">
+    <Function deviceType="00" function="005A" packetType="C" condition="IsSupportSSIDList_Refresh"></Function>
+  </PacketList>
+
+  
+  <PacketList name="GetWirelessLANInfo_Unicast">
+    <Function deviceType="00" function="0056" packetType="Q" onUnsupported="false" condition="IsSupportSSIDList_Infrastracture"></Function>
+    <Function deviceType="00" function="0057" packetType="Q" onUnsupported="false" condition="IsSupportSSIDList_Infrastracture"></Function>
+    <Function deviceType="00" function="0058" packetType="Q" onUnsupported="false" condition="IsSupportSSIDList_Adhoc"></Function>
+    <Function deviceType="00" function="0059" packetType="Q" onUnsupported="false" condition="IsSupportSSIDList_Adhoc"></Function>
+  </PacketList>
+  <PacketList name="GetWirelessLANInfo_Broadcast">
+    <Function deviceType="00" function="0056" packetType="P" onUnsupported="false" condition="IsSupportSSIDList_Infrastracture"></Function>
+    <Function deviceType="00" function="0057" packetType="P" onUnsupported="false" condition="IsSupportSSIDList_Infrastracture"></Function>
+    <Function deviceType="00" function="0058" packetType="P" onUnsupported="false" condition="IsSupportSSIDList_Adhoc"></Function>
+    <Function deviceType="00" function="0059" packetType="P" onUnsupported="false" condition="IsSupportSSIDList_Adhoc"></Function>
+  </PacketList>
+
+  
+  <PacketList name="SetDetail_Unicast">
+    <Function deviceType="00" function="0010" packetType="S"></Function>
+    <Function deviceType="00" function="0094" packetType="S" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0096" packetType="S" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0064" packetType="S" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0069" packetType="S" condition="IsWLanSetting"></Function>
+    <Function deviceType="00" function="006C" packetType="S" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0052" packetType="S" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="05" function="0011" packetType="S" condition="IsSupportNotExtendStorage"></Function>
+    <Function deviceType="05" function="0013" packetType="S" condition="IsSupportExtendStorage"></Function>
+    <Function deviceType="01" function="0001" packetType="S" condition="IsSupportPrintServer"></Function>
+  </PacketList>
+  <PacketList name="SetDetail_Broadcast">
+    <Function deviceType="00" function="0010" packetType="I"></Function>
+    <Function deviceType="00" function="0094" packetType="I" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0096" packetType="I" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0064" packetType="I" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0069" packetType="I" condition="IsWLanSetting"></Function>
+    <Function deviceType="00" function="006C" packetType="I" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="00" function="0052" packetType="I" condition="IsSupportWirelessLAN"></Function>
+    <Function deviceType="05" function="0011" packetType="I" condition="IsSupportNotExtendStorage"></Function>
+    <Function deviceType="05" function="0013" packetType="I" condition="IsSupportExtendStorage"></Function>
+    <Function deviceType="01" function="0001" packetType="I" condition="IsSupportPrintServer"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CheckPassword_Unicast">
+    <Function deviceType="00" function="0100" packetType="Q"></Function>
+  </PacketList>
+  <PacketList name="CheckPassword_Broadcast">
+    <Function deviceType="00" function="0100" packetType="P"></Function>
+  </PacketList>
+  
+  
+  <PacketList name="Unlock_Unicast">
+    <Function deviceType="00" function="0100" packetType="S" forceSetup="true"></Function>
+  </PacketList>
+  <PacketList name="Unlock_Broadcast">
+    <Function deviceType="00" function="0100" packetType="I" forceSetup="true"></Function>
+  </PacketList>
+
+  
+  <PacketList name="Lock_Unicast">
+    <Function deviceType="00" function="0100" packetType="S" forceSetup="true"></Function>
+  </PacketList>
+  <PacketList name="Lock_Broadcast">
+    <Function deviceType="00" function="0100" packetType="I" forceSetup="true"></Function>
+  </PacketList>
+
+  
+  <PacketList name="RebootPolling">
+    <Function deviceType="00" function="0100" packetType="I" forceSetup="true" saveDeviceNumber="true" sendUnencryption="true" errorWithDataOK="true"></Function>
+  </PacketList>
+
+  
+  <PacketList name="GetNetworkDiagnosis_Unicast">
+    <Function deviceType="00" function="0100" packetType="S" forceSetup="true" sendUnencryption="true" errorWithDataOK="true"></Function>
+  </PacketList>
+  <PacketList name="GetNetworkDiagnosis_Broadcast">
+    <Function deviceType="00" function="0100" packetType="I" forceSetup="true" sendUnencryption="true" errorWithDataOK="true"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CablelessSetupProbe">
+    <Function deviceType="07" function="0000" packetType="I" forceSetup="true" saveDeviceNumber="true" deviceNumber="FF" errorWithDataOK="true"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CablelessGetSimpleAPInfo_Unicast">
+    <Function deviceType="07" function="0030" packetType="P"></Function>
+  </PacketList>
+  <PacketList name="CablelessGetSimpleAPInfo_Broadcast">
+    <Function deviceType="07" function="0030" packetType="P"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CablelessSetupUnlock_Unicast">
+    <Function deviceType="07" function="0100" packetType="I" forceSetup="true"></Function>
+  </PacketList>
+  <PacketList name="CablelessSetupUnlock_Broadcast">
+    <Function deviceType="07" function="0100" packetType="I" forceSetup="true"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CablelessSetupLock_Unicast">
+    <Function deviceType="07" function="0100" packetType="I" forceSetup="true"></Function>
+  </PacketList>
+  <PacketList name="CablelessSetupLock_Broadcast">
+    <Function deviceType="07" function="0100" packetType="I" forceSetup="true"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CablelessSetupSetDetailWirelessLAN_Unicast">
+    <Function deviceType="07" function="0010" packetType="I"></Function>
+  </PacketList>
+  <PacketList name="CablelessSetupSetDetailWirelessLAN_Broadcast">
+    <Function deviceType="07" function="0010" packetType="I"></Function>
+  </PacketList>
+
+  
+  <PacketList name="CablelessSetupSetDetailStorage_Unicast">
+    <Function deviceType="07" function="0020" packetType="I" condition="IsSupportCablelessStorage"></Function>
+  </PacketList>
+  <PacketList name="CablelessSetupSetDetailStorage_Broadcast">
+    <Function deviceType="07" function="0020" packetType="I" condition="IsSupportCablelessStorage"></Function>
+  </PacketList>
+
+  
+  <PacketFormat deviceType="00" function="0000" propertyPath="ENPC.00_0000">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="E000" packetType="pq">
+      <Field name="NICName" size="32" type="String" propertyPath="NICName"></Field>
+      <Field name="NICTYPE" type="ULong" propertyPath="NICTYPE"></Field>
+      <Field name="NICVersionH" type="UShort" propertyPath="NICVersionH"></Field>
+      <Field name="NICVersionF" type="UShort" propertyPath="NICVersionF"></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="NICProtocol" type="ULong" propertyPath="NICProtocol"></Field>
+      <Field name="NICEnableProtocol" type="ULong" propertyPath="NICEnableProtocol"></Field>
+      <Field name="ENPCVersion" type="Byte" propertyPath="ENPCVersion"></Field>
+      <Field name="NICPhysicalType" type="Byte" propertyPath="NICPhysicalType"></Field>
+      <Field name="EncryptionMode" type="Byte" propertyPath="EncryptionMode"></Field>
+      <Field name="EncryptionType" type="Byte" propertyPath="EncryptionType"></Field>
+      <Field name="SupportDevice" type="ULong" propertyPath="SupportDevice"></Field>
+    </RecvDataFormat>
+    
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="NICName" size="32" type="String" propertyPath="NICName"></Field>
+      <Field name="NICTYPE" type="ULong" propertyPath="NICTYPE"></Field>
+      <Field name="NICVersionH" type="UShort" propertyPath="NICVersionH"></Field>
+      <Field name="NICVersionF" type="UShort" propertyPath="NICVersionF"></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="NICProtocol" type="ULong" propertyPath="NICProtocol"></Field>
+      <Field name="NICEnableProtocol" type="ULong" propertyPath="NICEnableProtocol"></Field>
+      <Field name="ENPCVersion" type="Byte" propertyPath="ENPCVersion" defaultValue="0"></Field>
+      <Field name="NICPhysicalType" type="Byte" propertyPath="NICPhysicalType" defaultValue="0"></Field>
+      <Field name="EncryptionMode" type="Byte" propertyPath="EncryptionMode" defaultValue="0"></Field>
+      <Field name="EncryptionType" type="Byte" propertyPath="EncryptionType" defaultValue="0"></Field>
+      <Field name="SupportDevice" type="ULong" propertyPath="SupportDevice" defaultValue="0"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0005" version="F" propertyPath="ENPC.00_0005">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="0000" version="N" packetType="pq">
+      <Field name="HardwareType" type="ULong" propertyPath="ENPC.00_0005.HardwareType"></Field>
+      <Field name="SoftwareType" type="ULong" propertyPath="ENPC.00_0005.SoftwareType"></Field>
+      <Field name="WebAssistType" type="ULong" propertyPath="ENPC.00_0005.WebAssistType"></Field>
+      <Field name="UpdateProtcol" type="UShort" propertyPath="ENPC.00_0005.UpdateProtcol"></Field>
+      <Field name="NICSupportOperation" type="ULong" propertyPath="ENPC.00_0005.NICSupportOperation"></Field>
+      <Field name="NICEnableOperation" type="ULong" propertyPath="ENPC.00_0005.NICEnableOperation"></Field>
+    </RecvDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="HardwareType" type="ULong" propertyPath="ENPC.00_0005.HardwareType"></Field>
+      <Field name="SoftwareType" type="ULong" propertyPath="ENPC.00_0005.SoftwareType"></Field>
+      <Field name="WebAssistType" type="ULong" propertyPath="ENPC.00_0005.WebAssistType"></Field>
+      <Field name="UpdateProtcol" type="UShort" propertyPath="ENPC.00_0005.UpdateProtcol"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0007" version="J" propertyPath="ENPC.00_0007">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" version="N" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="HardwareType" type="ULong" propertyPath="ENPC.00_0007.HardwareType"></Field>
+      <Field name="SoftwareType" type="ULong" propertyPath="ENPC.00_0007.SoftwareType"></Field>
+      <Field name="WebAssistType" type="ULong" propertyPath="ENPC.00_0007.WebAssistType"></Field>
+      <Field name="UpdateProtcol" type="UShort" propertyPath="ENPC.00_0007.UpdateProtcol"></Field>
+      <Field name="NICSupportOperation" type="ULong" propertyPath="ENPC.00_0007.NICSupportOperation"></Field>
+      <Field name="NICEnableOperation" type="ULong" propertyPath="ENPC.00_0007.NICEnableOperation"></Field>
+    </RecvDataFormat>
+    
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="HardwareType" type="ULong" propertyPath="ENPC.00_0007.HardwareType"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0008" version="L" propertyPath="ENPC.00_0008">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="CurrentTopology" type="ULong" propertyPath="ENPC.00_0008.CurrentTopology"></Field>
+      <Field name="SupportTopology" type="ULong" propertyPath="ENPC.00_0008.SupportTopology"></Field>
+      <Field name="SupportTopologyType0" type="ULong" propertyPath="ENPC.00_0008.SupportTopologyType0"></Field>
+      <Field name="SupportTopologyType1" type="ULong" propertyPath="ENPC.00_0008.SupportTopologyType1"></Field>
+      <Field name="SupportTopologyType2" type="ULong" propertyPath="ENPC.00_0008.SupportTopologyType2"></Field>
+      <Field name="SupportTopologyType3" type="ULong" propertyPath="ENPC.00_0008.SupportTopologyType3" defaultValue="11"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0010" propertyPath="ENPC.00_0010">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="EnableIP" type="Byte" propertyPath="ENPC.00_0010.EnableIP"></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="NICAutoIP" type="UShort" propertyPath="ENPC.00_0010.NICAutoIP"></Field>
+      <Field name="IPAddress" type="IPV4Address" propertyPath="ENPC.00_0010.IPAddress"></Field>
+      <Field name="SubnetMask" type="IPV4Address" propertyPath="ENPC.00_0010.SubnetMask"></Field>
+      <Field name="Gateway" type="IPV4Address" propertyPath="ENPC.00_0010.Gateway"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="EnableIP" type="Byte" propertyPath=""></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="EnableIP" type="Byte" propertyPath=""></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="EnableIP" type="Byte" propertyPath="ENPC.00_0010.EnableIP"></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="NICAutoIP" type="UShort" propertyPath="ENPC.00_0010.NICAutoIP"></Field>
+      <Field name="IPAddress" type="IPV4Address" propertyPath="ENPC.00_0010.IPAddress"></Field>
+      <Field name="SubnetMask" type="IPV4Address" propertyPath="ENPC.00_0010.SubnetMask"></Field>
+      <Field name="Gateway" type="IPV4Address" propertyPath="ENPC.00_0010.Gateway"></Field>
+      <Field name="NICSupportIP" type="UShort" propertyPath="ENPC.00_0010.NICSupportIP" defaultValue="32783"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0017" version="T" propertyPath="ENPC.00_0017">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="ConflictIPAddress" type="IPV4Address" propertyPath="ENPC.00_0017.ConflictIPAddress"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0040" propertyPath="ENPC.00_0040">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="EnableMSNetwork" type="Byte" propertyPath="ENPC.00_0040_41.EnableMSNetwork"></Field>
+      <Field name="DomainName" size="15" type="String" propertyPath="ENPC.00_0040_41.DomainName"></Field>
+      <Field name="NodeName" size="15" type="String" propertyPath="ENPC.00_0040_41.NodeName"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="EnableMSNetwork" type="Byte" propertyPath="ENPC.00_0040_41.EnableMSNetwork"></Field>
+      <Field name="DomainName" size="15" type="String" propertyPath="ENPC.00_0040_41.DomainName"></Field>
+      <Field name="NodeName" size="15" type="String" propertyPath="ENPC.00_0040_41.NodeName"></Field>
+      <Field name="GroupName" size="15" type="String" propertyPath="ENPC.00_0040_41.GroupName"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0041" propertyPath="ENPC.00_0041">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="EnableMSNetwork" type="Byte" propertyPath="ENPC.00_0040_41.EnableMSNetwork"></Field>
+      <Field name="DomainName" size="15" type="String" propertyPath="ENPC.00_0040_41.DomainName"></Field>
+      <Field name="NodeName" size="15" type="String" propertyPath="ENPC.00_0040_41.NodeName"></Field>
+      <Field name="reserved" size="15" type="String" propertyPath="ENPC.00_0041.reserved"></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="EnableMSNetwork" type="Byte" propertyPath=""></Field>
+      <Field name="DomainName" size="15" type="String" propertyPath=""></Field>
+      <Field name="NodeName" size="15" type="String" propertyPath=""></Field>
+      <Field name="reserved" size="15" type="String" propertyPath=""></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="EnableMSNetwork" type="Byte" propertyPath=""></Field>
+      <Field name="DomainName" size="15" type="String" propertyPath=""></Field>
+      <Field name="NodeName" size="15" type="String" propertyPath=""></Field>
+      <Field name="reserved" size="15" type="String" propertyPath=""></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="EnableMSNetwork" type="Byte" propertyPath="ENPC.00_0040_41.EnableMSNetwork"></Field>
+      <Field name="DomainName" size="15" type="String" propertyPath="ENPC.00_0040_41.DomainName"></Field>
+      <Field name="NodeName" size="15" type="String" propertyPath="ENPC.00_0040_41.NodeName"></Field>
+      <Field name="GroupName" size="15" type="String" propertyPath="ENPC.00_0040_41.GroupName"></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="FFFF" packetType="pq">
+      <Field name="EnableMSNetwork" type="Byte" propertyPath="ENPC.00_0040_41.EnableMSNetwork" defaultValue="0"></Field>
+      <Field name="DomainName" size="15" type="String" propertyPath="ENPC.00_0040_41.DomainName" defaultValue=""></Field>
+      <Field name="NodeName" size="15" type="String" propertyPath="ENPC.00_0040_41.NodeName" defaultValue=""></Field>
+      <Field name="GroupName" size="15" type="String" propertyPath="ENPC.00_0040_41.GroupName" defaultValue=""></Field>
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0052" version="F" forceEncrypts="true" propertyPath="ENPC.00_0052">
+    
+    <SendDataFormat packetType="IS" version="F">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="WEPKeyInfo" type="WEPKeyInfo" propertyPath="ENPC.WEPKeyInfo"></Field>
+    </SendDataFormat>
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="CommunityType" type="Byte" propertyPath="ENPC.00_0052.CommunityType"></Field>
+      <Field name="RCThreshold" type="UShort" propertyPath="ENPC.00_0052.RCThreshold"></Field>
+      <Field name="FragmentTreshold" type="UShort" propertyPath="ENPC.00_0052.FragmentTreshold"></Field>
+      <Field name="APDensity" type="Byte" propertyPath="ENPC.00_0052.APDensity"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" version="F" packetType="pq"></RecvDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="CommunityType" type="Byte" propertyPath="ENPC.00_0052.CommunityType"></Field>
+      <Field name="RCThreshold" type="UShort" propertyPath="ENPC.00_0052.RCThreshold"></Field>
+      <Field name="FragmentTreshold" type="UShort" propertyPath="ENPC.00_0052.FragmentTreshold"></Field>
+      <Field name="APDensity" type="Byte" propertyPath="ENPC.00_0052.APDensity"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0056" version="S" propertyPath="ENPC.00_0056">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="ESSIDCount" type="Byte" propertyPath="ENPC.00_0056.ESSIDCount"></Field>
+      <Field name="PacketID" type="Byte" propertyPath="ENPC.00_0056.PacketID"></Field>
+      <Field name="SignalLevelType" type="Byte" propertyPath="ENPC.00_0056.SignalLevelType"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0056.ESSID.0.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0056.ESSID.0.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0056.ESSID.0.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0056.ESSID.0.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0056.ESSID.0.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0056.ESSID.0.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0056.ESSID.0.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0056.ESSID.0.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0056.ESSID.1.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0056.ESSID.1.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0056.ESSID.1.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0056.ESSID.1.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0056.ESSID.1.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0056.ESSID.1.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0056.ESSID.1.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0056.ESSID.1.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0056.ESSID.2.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0056.ESSID.2.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0056.ESSID.2.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0056.ESSID.2.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0056.ESSID.2.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0056.ESSID.2.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0056.ESSID.2.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0056.ESSID.2.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0056.ESSID.3.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0056.ESSID.3.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0056.ESSID.3.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0056.ESSID.3.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0056.ESSID.3.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0056.ESSID.3.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0056.ESSID.3.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0056.ESSID.3.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0056.ESSID.4.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0056.ESSID.4.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0056.ESSID.4.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0056.ESSID.4.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0056.ESSID.4.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0056.ESSID.4.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0056.ESSID.4.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0056.ESSID.4.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0056.ESSID.5.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0056.ESSID.5.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0056.ESSID.5.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0056.ESSID.5.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0056.ESSID.5.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0056.ESSID.5.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0056.ESSID.5.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0056.ESSID.5.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0056.ESSID.6.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0056.ESSID.6.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0056.ESSID.6.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0056.ESSID.6.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0056.ESSID.6.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0056.ESSID.6.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0056.ESSID.6.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0056.ESSID.6.ESSIDOption"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0057" version="S" propertyPath="ENPC.00_0057">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="ESSIDCount" type="Byte" propertyPath="ENPC.00_0057.ESSIDCount"></Field>
+      <Field name="PacketID" type="Byte" propertyPath="ENPC.00_0057.PacketID"></Field>
+      <Field name="SignalLevelType" type="Byte" propertyPath="ENPC.00_0057.SignalLevelType"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0057.ESSID.0.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0057.ESSID.0.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0057.ESSID.0.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0057.ESSID.0.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0057.ESSID.0.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0057.ESSID.0.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0057.ESSID.0.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0057.ESSID.0.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0057.ESSID.1.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0057.ESSID.1.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0057.ESSID.1.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0057.ESSID.1.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0057.ESSID.1.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0057.ESSID.1.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0057.ESSID.1.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0057.ESSID.1.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0057.ESSID.2.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0057.ESSID.2.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0057.ESSID.2.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0057.ESSID.2.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0057.ESSID.2.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0057.ESSID.2.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0057.ESSID.2.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0057.ESSID.2.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0057.ESSID.3.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0057.ESSID.3.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0057.ESSID.3.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0057.ESSID.3.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0057.ESSID.3.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0057.ESSID.3.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0057.ESSID.3.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0057.ESSID.3.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0057.ESSID.4.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0057.ESSID.4.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0057.ESSID.4.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0057.ESSID.4.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0057.ESSID.4.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0057.ESSID.4.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0057.ESSID.4.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0057.ESSID.4.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0057.ESSID.5.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0057.ESSID.5.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0057.ESSID.5.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0057.ESSID.5.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0057.ESSID.5.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0057.ESSID.5.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0057.ESSID.5.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0057.ESSID.5.ESSIDOption"></Field>
+      <Field name="ESSIDName" size="32" type="String" propertyPath="ENPC.00_0057.ESSID.6.ESSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0057.ESSID.6.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0057.ESSID.6.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0057.ESSID.6.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0057.ESSID.6.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0057.ESSID.6.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0057.ESSID.6.Bandwidth"></Field>
+      <Field name="ESSIDOption" size="13" type="String" propertyPath="ENPC.00_0057.ESSID.6.ESSIDOption"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0058" version="T" propertyPath="ENPC.00_0058">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="IBSSIDCount" type="Byte" propertyPath="ENPC.00_0058.IBSSIDCount"></Field>
+      <Field name="PacketID" type="Byte" propertyPath="ENPC.00_0058.PacketID"></Field>
+      <Field name="SignalLevelType" type="Byte" propertyPath="ENPC.00_0058.SignalLevelType"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0058.IBSSID.0.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0058.IBSSID.0.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0058.IBSSID.0.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0058.IBSSID.0.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0058.IBSSID.0.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0058.IBSSID.0.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0058.IBSSID.0.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0058.IBSSID.0.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0058.IBSSID.1.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0058.IBSSID.1.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0058.IBSSID.1.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0058.IBSSID.1.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0058.IBSSID.1.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0058.IBSSID.1.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0058.IBSSID.1.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0058.IBSSID.1.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0058.IBSSID.2.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0058.IBSSID.2.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0058.IBSSID.2.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0058.IBSSID.2.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0058.IBSSID.2.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0058.IBSSID.2.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0058.IBSSID.2.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0058.IBSSID.2.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0058.IBSSID.3.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0058.IBSSID.3.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0058.IBSSID.3.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0058.IBSSID.3.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0058.IBSSID.3.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0058.IBSSID.3.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0058.IBSSID.3.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0058.IBSSID.3.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0058.IBSSID.4.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0058.IBSSID.4.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0058.IBSSID.4.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0058.IBSSID.4.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0058.IBSSID.4.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0058.IBSSID.4.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0058.IBSSID.4.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0058.IBSSID.4.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0058.IBSSID.5.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0058.IBSSID.5.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0058.IBSSID.5.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0058.IBSSID.5.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0058.IBSSID.5.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0058.IBSSID.5.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0058.IBSSID.5.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0058.IBSSID.5.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0058.IBSSID.6.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0058.IBSSID.6.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0058.IBSSID.6.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0058.IBSSID.6.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0058.IBSSID.6.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0058.IBSSID.6.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0058.IBSSID.6.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0058.IBSSID.6.IBSSIDOption"></Field>
+   </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0059" version="T" propertyPath="ENPC.00_0059">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="IBSSIDCount" type="Byte" propertyPath="ENPC.00_0059.IBSSIDCount"></Field>
+      <Field name="PacketID" type="Byte" propertyPath="ENPC.00_0059.PacketID"></Field>
+      <Field name="SignalLevelType" type="Byte" propertyPath="ENPC.00_0059.SignalLevelType"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0059.IBSSID.0.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0059.IBSSID.0.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0059.IBSSID.0.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0059.IBSSID.0.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0059.IBSSID.0.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0059.IBSSID.0.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0059.IBSSID.0.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0059.IBSSID.0.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0059.IBSSID.1.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0059.IBSSID.1.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0059.IBSSID.1.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0059.IBSSID.1.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0059.IBSSID.1.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0059.IBSSID.1.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0059.IBSSID.1.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0059.IBSSID.1.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0059.IBSSID.2.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0059.IBSSID.2.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0059.IBSSID.2.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0059.IBSSID.2.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0059.IBSSID.2.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0059.IBSSID.2.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0059.IBSSID.2.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0059.IBSSID.2.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0059.IBSSID.3.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0059.IBSSID.3.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0059.IBSSID.3.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0059.IBSSID.3.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0059.IBSSID.3.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0059.IBSSID.3.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0059.IBSSID.3.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0059.IBSSID.3.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0059.IBSSID.4.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0059.IBSSID.4.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0059.IBSSID.4.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0059.IBSSID.4.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0059.IBSSID.4.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0059.IBSSID.4.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0059.IBSSID.4.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0059.IBSSID.4.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0059.IBSSID.5.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0059.IBSSID.5.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0059.IBSSID.5.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0059.IBSSID.5.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0059.IBSSID.5.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0059.IBSSID.5.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0059.IBSSID.5.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0059.IBSSID.5.IBSSIDOption"></Field>
+      <Field name="IBSSIDName" size="32" type="String" propertyPath="ENPC.00_0059.IBSSID.6.IBSSIDName"></Field>
+      <Field name="ChannelNum" type="Byte" propertyPath="ENPC.00_0059.IBSSID.6.ChannelNum"></Field>
+      <Field name="SecurityType" type="Byte" propertyPath="ENPC.00_0059.IBSSID.6.SecurityType"></Field>
+      <Field name="DisplayString" size="16" type="String" propertyPath="ENPC.00_0059.IBSSID.6.DisplayString"></Field>
+      <Field name="SignalLevel" type="Byte" propertyPath="ENPC.00_0059.IBSSID.6.SignalLevel"></Field>
+      <Field name="PhysicalType" type="UShort" propertyPath="ENPC.00_0059.IBSSID.6.PhysicalType"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0059.IBSSID.6.Bandwidth"></Field>
+      <Field name="IBSSIDOption" size="13" type="String" propertyPath="ENPC.00_0059.IBSSID.6.IBSSIDOption"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="005A" version="V" propertyPath="ENPC.00_005A">
+    
+    <SendDataFormat packetType="C">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="SSIDListRefresh" type="Byte" propertyPath="ENPC.00_005A.SSIDListRefresh"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="0000" packetType="c">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="SSIDListRefreshReply" type="Byte" propertyPath="ENPC.00_005A.SSIDListRefreshReply"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0064" version="I" propertyPath="ENPC.00_0064">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="AuthenticationAlgorithm" type="Byte" propertyPath="ENPC.00_0064.AuthenticationAlgorithm"></Field>
+      <Field name="SecurityMode" type="Byte" propertyPath="ENPC.00_0064.SecurityMode"></Field>
+      <Field name="DefaultWEPKey" type="Byte" propertyPath="ENPC.00_0064.DefaultWEPKey"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="SupportSecurity" type="UShort" propertyPath="ENPC.00_0064.SupportSecurity"></Field>
+      <Field name="SupportWEPKeyNum" size="8" type="ByteArray" propertyPath="ENPC.00_0064.SupportWEPKeyNum"></Field>
+      <Field name="SupportAuthenticationAuto" type="Byte" propertyPath="ENPC.00_0064.SupportAuthenticationAuto"></Field>
+      <Field name="AuthenticationAlgorithm" type="Byte" propertyPath="ENPC.00_0064.AuthenticationAlgorithm"></Field>
+      <Field name="SecurityMode" type="Byte" propertyPath="ENPC.00_0064.SecurityMode"></Field>
+      <Field name="DefaultWEPKey" type="Byte" propertyPath="ENPC.00_0064.DefaultWEPKey"></Field>
+      <Field name="AdhocSupportSecurity" type="UShort" propertyPath="ENPC.00_0064.AdhocSupportSecurity" defaultValue="65535"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0065" version="I" forceEncrypts="true" propertyPath="ENPC.00_0065">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="PasswordLength" type="Byte" propertyPath="ENPC.00_0065.PasswordLength"></Field>
+      <Field name="Password" size="63" type="String" propertyPath="ENPC.00_0065.Password"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="" packetType="pq"></RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0069" version="N" propertyPath="ENPC.00_0069">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableWirelessLAN" type="Byte" propertyPath="ENPC.00_0069.EnableWirelessLAN"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableWirelessLAN" type="Byte" propertyPath="ENPC.00_0069.EnableWirelessLAN"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="006B" version="T" propertyPath="ENPC.00_006B">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="LastSetupType" type="Byte" propertyPath="ENPC.00_006B.LastSetupType"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="006C" version="U" forceEncrypts="true" propertyPath="ENPC.00_006C">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="SecurityPassword" size="255" type="VarByteArrayBytePrefix" propertyPath="ENPC.00_006C.SecurityPassword"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="" packetType="pq"></RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0093" version="U" propertyPath="ENPC.00_0093">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="STAMode" type="Byte" propertyPath="ENPC.00_0093.STAMode"></Field>
+      <Field name="SendDataRate" type="UShort" propertyPath="ENPC.00_0093.SendDataRate"></Field>
+      <Field name="ReceiveDataRate" type="UShort" propertyPath="ENPC.00_0093.ReceiveDataRate"></Field>
+      <Field name="Channel" type="UShort" propertyPath="ENPC.00_0093.Channel"></Field>
+      <Field name="Channel2" type="UShort" propertyPath="ENPC.00_0093.Channel2"></Field>
+      <Field name="ConnectAPAddress" type="MACAddress" propertyPath="ENPC.00_0093.ConnectAPAddress"></Field>
+      <Field name="SSID" size="32" type="String" propertyPath="ENPC.00_0093.SSID"></Field>
+      <Field name="PhysicalType" type="Byte" propertyPath="ENPC.00_0093.PhysicalType"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0093.ModeName"></Field>
+      <Field name="SignalStatus" type="Byte" propertyPath="ENPC.00_0093.SignalStatus"></Field>
+      <Field name="SendMCSIndex" type="Byte" propertyPath="ENPC.00_0093.SendMCSIndex"></Field>
+      <Field name="RecvMCSIndex" type="Byte" propertyPath="ENPC.00_0093.RecvMCSIndex"></Field>
+      <Field name="Bandwidth" type="Byte" propertyPath="ENPC.00_0093.Bandwidth"></Field>
+      <Field name="GuardInterval" type="Byte" propertyPath="ENPC.00_0093.GuardInterval"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0094" version="U" propertyPath="ENPC.00_0094">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="802_11Mode" type="Byte" propertyPath="ENPC.00_0094.802_11Mode"></Field>
+      <Field name="STAMode" type="Byte" propertyPath="ENPC.00_0094.STAMode"></Field>
+      <Field name="SSID" size="32" type="String" propertyPath="ENPC.00_0094.SSID"></Field>
+      <Field name="Channel" type="UShort" propertyPath="ENPC.00_0094.Channel"></Field>
+      <Field name="DataRateType" type="Byte" propertyPath="ENPC.00_0094.DataRateType"></Field>
+      <Field name="DataRateParam1" type="UShort" propertyPath="ENPC.00_0094.DataRateParam1"></Field>
+      <Field name="DataRateParam2" type="UShort" propertyPath="ENPC.00_0094.DataRateParam2"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="802_11Mode" type="Byte" propertyPath="ENPC.00_0094.802_11Mode"></Field>
+      <Field name="STAMode" type="Byte" propertyPath="ENPC.00_0094.STAMode"></Field>
+      <Field name="SSID" size="32" type="String" propertyPath="ENPC.00_0094.SSID"></Field>
+      <Field name="Channel" type="UShort" propertyPath="ENPC.00_0094.Channel"></Field>
+      <Field name="DataRateType" type="Byte" propertyPath="ENPC.00_0094.DataRateType"></Field>
+      <Field name="DataRateParam1" type="UShort" propertyPath="ENPC.00_0094.DataRateParam1"></Field>
+      <Field name="DataRateParam2" type="UShort" propertyPath="ENPC.00_0094.DataRateParam2"></Field>
+      <Field name="SetupModeNum" type="Byte" propertyPath="ENPC.00_0094.SetupModeNum"></Field>
+      <Field name="PacketID" type="Byte" propertyPath="ENPC.00_0094.PacketID"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.0.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.0.ModeName"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.1.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.1.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.1.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.1.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.1.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.1.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.1.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.2.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.2.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.2.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.2.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.2.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.2.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.2.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.3.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.3.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.3.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.3.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.3.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.3.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.3.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.4.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.4.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.4.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.4.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.4.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.4.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.4.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.5.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.5.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.5.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.5.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.5.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.5.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.5.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.6.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.6.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.6.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.6.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.6.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.6.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.6.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.7.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.7.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.7.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.7.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.7.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.7.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.7.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.8.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.8.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.8.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.8.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.8.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.8.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.8.SetupModeOption"></Field>
+      <Field name="ModeNumber" type="Byte" propertyPath="ENPC.00_0094.SetupMode.9.ModeNumber"></Field>
+      <Field name="ModeName" size="32" type="String" propertyPath="ENPC.00_0094.SetupMode.9.ModeName"></Field>
+      <Field name="SupportSTAMode" type="Byte" propertyPath="ENPC.00_0094.SetupMode.9.SupportSTAMode"></Field>
+      <Field name="SupportChannel" type="Byte" propertyPath="ENPC.00_0094.SetupMode.9.SupportChannel"></Field>
+      <Field name="SupportSendDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.9.SupportSendDataRate"></Field>
+      <Field name="SupportRecvDataRate" type="ULong" propertyPath="ENPC.00_0094.SetupMode.9.SupportRecvDataRate"></Field>
+      <Field name="SetupModeOption" type="UShort" propertyPath="ENPC.00_0094.SetupMode.9.SetupModeOption"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0096" version="U" propertyPath="ENPC.00_0096">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="PowerManagement" type="Byte" propertyPath="ENPC.00_0096.PowerManagement"></Field>
+      <Field name="CommunityType" type="Byte" propertyPath="ENPC.00_0096.CommunityType"></Field>
+      <Field name="HiddenStationMode" type="Byte" propertyPath="ENPC.00_0096.HiddenStationMode"></Field>
+      <Field name="RTSThreshold" type="UShort" propertyPath="ENPC.00_0096.RTSThreshold"></Field>
+      <Field name="FragmentThresholdMode" type="Byte" propertyPath="ENPC.00_0096.FragmentThresholdMode"></Field>
+      <Field name="FragmentThreshold" type="UShort" propertyPath="ENPC.00_0096.FragmentThreshold"></Field>
+      <Field name="RoamingMode" type="Byte" propertyPath="ENPC.00_0096.RoamingMode"></Field>
+      <Field name="APDensity" type="Byte" propertyPath="ENPC.00_0096.APDensity"></Field>
+      <Field name="WMM" type="Byte" propertyPath="ENPC.00_0096.WMM"></Field>
+      <Field name="AMPDU" type="Byte" propertyPath="ENPC.00_0096.AMPDU"></Field>
+      <Field name="AMSDU" type="Byte" propertyPath="ENPC.00_0096.AMSDU"></Field>
+      <Field name="Bandwidth" type="UShort" propertyPath="ENPC.00_0096.Bandwidth"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="PowerManagement" type="Byte" propertyPath="ENPC.00_0096.PowerManagement"></Field>
+      <Field name="CommunityType" type="Byte" propertyPath="ENPC.00_0096.CommunityType"></Field>
+      <Field name="HiddenStationMode" type="Byte" propertyPath="ENPC.00_0096.HiddenStationMode"></Field>
+      <Field name="RTSThreshold" type="UShort" propertyPath="ENPC.00_0096.RTSThreshold"></Field>
+      <Field name="FragmentThresholdMode" type="Byte" propertyPath="ENPC.00_0096.FragmentThresholdMode"></Field>
+      <Field name="FragmentThreshold" type="UShort" propertyPath="ENPC.00_0096.FragmentThreshold"></Field>
+      <Field name="RoamingMode" type="Byte" propertyPath="ENPC.00_0096.RoamingMode"></Field>
+      <Field name="APDensity" type="Byte" propertyPath="ENPC.00_0096.APDensity"></Field>
+      <Field name="WMM" type="Byte" propertyPath="ENPC.00_0096.WMM"></Field>
+      <Field name="AMPDU" type="Byte" propertyPath="ENPC.00_0096.AMPDU"></Field>
+      <Field name="AMSDU" type="Byte" propertyPath="ENPC.00_0096.AMSDU"></Field>
+      <Field name="SupportBandwidth" type="ULong" propertyPath="ENPC.00_0096.SupportBandwidth"></Field>
+      <Field name="Bandwidth" type="UShort" propertyPath="ENPC.00_0096.Bandwidth"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0080" version="P" propertyPath="ENPC.00_0080">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="NICSupportRally" type="UShort" propertyPath="ENPC.00_0080.NICSupportRally"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0081" version="P" propertyPath="ENPC.00_0081">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableWSD" type="Byte" propertyPath="ENPC.00_0081.EnableWSD"></Field>
+      <Field name="WSDDeviceName" size="127" type="String" propertyPath="ENPC.00_0081.WSDDeviceName"></Field>
+      <Field name="WSDLocation" size="127" type="String" propertyPath="ENPC.00_0081.WSDLocation"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableWSD" type="Byte" propertyPath="ENPC.00_0081.EnableWSD"></Field>
+      <Field name="EnableWSDAttribute" type="Byte" propertyPath="ENPC.00_0081.EnableWSDAttribute"></Field>
+      <Field name="WSDDeviceName" size="127" type="String" propertyPath="ENPC.00_0081.WSDDeviceName"></Field>
+      <Field name="WSDLocation" size="127" type="String" propertyPath="ENPC.00_0081.WSDLocation"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0100" propertyPath="ENPC.00_0100">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="LockMode" type="Byte" propertyPath="ENPC.LockMode"></Field>
+      <Field name="Timeout" type="UShort" propertyPath="ENPC.LockTimeout"></Field>
+      <Field name="Password" type="PasswordHash"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="3000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="LockStatus" type="Byte" propertyPath="ENPC.LockStatus"></Field>
+      <Field name="CipherType" type="UShort" propertyPath="ENPC.CipherType"></Field>
+      <Field name="CipherKey" type="CipherKey" propertyPath="ENPC.00_0100.CipherKey"></Field>
+    </RecvDataFormat>
+    
+    <RecvDataFormat result="E000" version="V" packetType="is">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="ENPCType" type="Byte" propertyPath="ENPC.00_0100.ENPCType"></Field>
+      <Field name="SupportIPInformation" type="UShort" propertyPath="ENPC.00_0100.SupportIPInformation"></Field>
+      <Field name="SupportESSIDList" type="Byte" propertyPath="ENPC.00_0100.SupportESSIDList"></Field>
+      <Field name="SupportIBSSIDList" type="Byte" propertyPath="ENPC.00_0100.SupportIBSSIDList"></Field>
+      <Field name="SupportSetupInfo" type="Byte" propertyPath="ENPC.00_0100.SupportSetupInfo"></Field>
+      <Field name="SupportWLanSettings" type="UShort" propertyPath="ENPC.00_0100.SupportWLanSettings"></Field>
+      <Field name="SupportWindowsRallyFunction" type="Byte" propertyPath="ENPC.00_0100.SupportWindowsRallyFunction"></Field>
+      <Field name="SupportCommonDeviceFunction" type="UShort" propertyPath="ENPC.00_0100.SupportCommonDeviceFunction"></Field>
+      <Field name="SupportStrageDeviceFunction" type="UShort" propertyPath="ENPC.00_0100.SupportStrageDeviceFunction"></Field>
+      <Field name="SupportPowerMgmtFunction" type="UShort" propertyPath="ENPC.00_0100.SupportPowerMgmtFunction" defaultValue="0"></Field>
+      <Field name="SupportSecurityFunction" type="UShort" propertyPath="ENPC.00_0100.SupportSecurityFunction"></Field>
+      <Field name="SupportFactoryResetFunction" type="UShort" propertyPath="ENPC.00_0100.SupportFactoryResetFunction"></Field>
+      <Field name="SupportPasswordAuthType" type="UShort" propertyPath="ENPC.00_0100.SupportPasswordAuthType"></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="E000" packetType="is">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="ENPCType" type="Byte" propertyPath="ENPC.00_0100.ENPCType"></Field>
+      <Field name="SupportIPInformation" type="UShort" propertyPath="ENPC.00_0100.SupportIPInformation"></Field>
+      <Field name="SupportESSIDList" type="Byte" propertyPath="ENPC.00_0100.SupportESSIDList"></Field>
+      <Field name="SupportIBSSIDList" type="Byte" propertyPath="ENPC.00_0100.SupportIBSSIDList"></Field>
+      <Field name="SupportSetupInfo" type="Byte" propertyPath="ENPC.00_0100.SupportSetupInfo"></Field>
+      <Field name="SupportWLanSettings" type="UShort" propertyPath="ENPC.00_0100.SupportWLanSettings"></Field>
+      <Field name="SupportWindowsRallyFunction" type="Byte" propertyPath="ENPC.00_0100.SupportWindowsRallyFunction"></Field>
+      <Field name="SupportCommonDeviceFunction" type="UShort" propertyPath="ENPC.00_0100.SupportCommonDeviceFunction"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0110" version="W" propertyPath="ENPC.00_0110">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="CurrentPowerState" type="Byte" propertyPath="ENPC.00_0110.CurrentPowerState"></Field>
+      <Field name="PowerMgmtCommandSupport" type="UShort" propertyPath="ENPC.00_0110.PowerMgmtCommandSupport"></Field>
+      <Field name="WakeupTime" type="UShort" propertyPath="ENPC.00_0110.WakeupTime"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="00" function="0111" version="W" propertyPath="ENPC.00_0111">
+    
+    <SendDataFormat packetType="C">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="PowerMgmtCommand" type="Byte" propertyPath="ENPC.00_0111.PowerMgmtCommand"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="0000" packetType="c">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="PowerMgmtCommandReply" type="Byte" propertyPath="ENPC.00_0111.PowerMgmtCommandReply"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  
+  <PacketFormat deviceType="01" function="0001" version="F" propertyPath="ENPC.01_0001">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="PrinterService" type="Byte" propertyPath="ENPC.01_0001.PrinterService"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="PrinterService" type="Byte" propertyPath="ENPC.01_0001.PrinterService"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  
+  <PacketFormat deviceType="02" function="0000" propertyPath="ENPC.02_0000">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="ConnectType" type="Byte" propertyPath="ENPC.02_0000_01.ConnectType"></Field>
+      <Field name="ChannelInfo" type="UShort" propertyPath="ENPC.02_0000_01.ChannelInfo"></Field>
+      <Field name="DeviceID" type="LengthString" propertyPath="ENPC.02_0000_01.DeviceID"></Field>
+      <Field name="ModelName" type="NullString" propertyPath="ENPC.02_0000_01.ModelName"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="02" function="0001" version="F" propertyPath="ENPC.02_0001">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+      <Field name="ConnectType" type="Byte" propertyPath="ENPC.02_0000_01.ConnectType"></Field>
+      <Field name="ChannelInfo" type="UShort" propertyPath="ENPC.02_0000_01.ChannelInfo"></Field>
+      <Field name="DeviceID" type="LengthString" propertyPath="ENPC.02_0000_01.DeviceID"></Field>
+      <Field name="ModelName" type="NullString" propertyPath="ENPC.02_0000_01.ModelName"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  
+  <PacketFormat deviceType="03" function="0000" propertyPath="ENPC.03_0000">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="InterfaceType" type="Byte" propertyPath="ENPC.03_0000_01.InterfaceType"></Field>
+      <Field name="ConnectType" type="Byte" propertyPath="ENPC.03_0000_01.ConnectType"></Field>
+      <Field name="PrinterID" type="Byte" propertyPath="ENPC.03_0000_01.PrinterID"></Field>
+      <Field name="PrinterType" type="Byte" propertyPath="ENPC.03_0000_01.PrinterType"></Field>
+      <Field name="PrinterVer" type="Byte" propertyPath="ENPC.03_0000_01.PrinterVer"></Field>
+      <Field name="ModelName" size="128" type="String" propertyPath="ENPC.03_0000_01.ModelName"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="03" function="0001" version="I" propertyPath="ENPC.03_0001">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+      <Field name="InterfaceName" size="32" type="String" propertyPath="ENPC.03_0000_01.InterfaceName"></Field>
+      <Field name="ConnectType" type="Byte" propertyPath="ENPC.03_0000_01.ConnectType"></Field>
+      <Field name="PrinterID" type="Byte" propertyPath="ENPC.03_0000_01.PrinterID"></Field>
+      <Field name="PrinterType" type="Byte" propertyPath="ENPC.03_0000_01.PrinterType"></Field>
+      <Field name="PrinterVer" type="Byte" propertyPath="ENPC.03_0000_01.PrinterVer"></Field>
+      <Field name="ModelName" size="128" type="String" propertyPath="ENPC.03_0000_01.ModelName"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  
+  <PacketFormat deviceType="04" function="0000" version="G" propertyPath="ENPC.04_0000">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+      <Field name="ConnectType" type="Byte" propertyPath="ENPC.04_0000.ConnectType"></Field>
+      <Field name="ChannelInfo" type="UShort" propertyPath="ENPC.04_0000.ChannelInfo"></Field>
+      <Field name="DeviceID" type="LengthString" propertyPath="ENPC.04_0000.DeviceID"></Field>
+      <Field name="ModelName" type="NullString" propertyPath="ENPC.04_0000.ModelName"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="05" function="0000" version="I" propertyPath="ENPC.05_0000">
+    
+    <SendDataFormat packetType="IS"></SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="is"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+      <Field name="ConnectType" type="Byte" propertyPath="ENPC.05_0000.ConnectType"></Field>
+      <Field name="SupportVersion" type="Byte" propertyPath="ENPC.05_0000.SupportVersion"></Field>
+      <Field name="DeviceID" type="LengthString" propertyPath="ENPC.05_0000.DeviceID"></Field>
+      <Field name="ModelName" type="NullString" propertyPath="ENPC.05_0000.ModelName"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="05" function="0011" version="L" propertyPath="ENPC.05_0011">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableShared" type="Byte" propertyPath="ENPC.05_0013.EnableShared"></Field>
+      <Field name="SharedName" size="12" type="String" propertyPath="ENPC.05_0013.ShaerdStorageNum.0.SharedName"></Field>
+      <Field name="AccessAttribute" type="Byte" propertyPath="ENPC.05_0013.ShaerdStorageNum.0.AccessAttribute"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableShared" type="Byte" propertyPath="ENPC.05_0013.EnableShared"></Field>
+      <Field name="SharedName" size="12" type="String" propertyPath="ENPC.05_0013.ShaerdStorageNum.0.SharedName"></Field>
+      <Field name="AccessAttribute" type="Byte" propertyPath="ENPC.05_0013.ShaerdStorageNum.0.AccessAttribute"></Field>
+      <Field name="SupportAccessAttribute" type="UShort" propertyPath="ENPC.05_0013.ShaerdStorageNum.0.SupportAccessAttribute"></Field>
+      
+      <Field name="StorageType" type="Byte" propertyPath="ENPC.05_0013.ShaerdStorageNum.0.StorageType" defaultValue="0"></Field>
+      <Field name="ShaerdStorageNum" type="Byte" propertyPath="ENPC.05_0013.ShaerdStorageNum" defaultValue="1"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="05" function="0013" version="V" propertyPath="ENPC.05_0013">
+    
+    <SendDataFormat packetType="IS">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableShared" type="Byte" propertyPath="ENPC.05_0013.EnableShared"></Field>
+      <Field name="ShaerdStorageNum" type="Byte" propertyPath="ENPC.05_0013.ShaerdStorageNum">
+        <Field name="SharedName" size="80" type="String" propertyPath="SharedName"></Field>
+        <Field name="AccessAttribute" type="Byte" propertyPath="AccessAttribute"></Field>
+      </Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="" packetType="s"></RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="0000" packetType="pq">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableShared" type="Byte" propertyPath="ENPC.05_0013.EnableShared"></Field>
+      <Field name="AccessAttributeType" type="Byte" propertyPath="ENPC.05_0013.AccessAttributeType"></Field>
+      <Field name="ShaerdNameSize" type="Byte" propertyPath="ENPC.05_0013.ShaerdNameSize"></Field>
+      <Field name="ShaerdStorageNum" type="Byte" propertyPath="ENPC.05_0013.ShaerdStorageNum">
+        <Field name="SharedName" size="80" type="String" propertyPath="SharedName"></Field>
+        <Field name="AccessAttribute" type="Byte" propertyPath="AccessAttribute"></Field>
+        <Field name="SupportAccessAttribute" type="UShort" propertyPath="SupportAccessAttribute"></Field>
+        <Field name="StorageType" type="Byte" propertyPath="StorageType"></Field>
+      </Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="07" function="0000" propertyPath="ENPC.07_0000">
+    
+    <SendDataFormat packetType="I">
+      <Field name="MACAddress" size="6" type="ByteArray" propertyPath="ENPC.07_0000.MACAddressFilter"></Field>
+      <Field name="HardwareType" type="ULong" propertyPath="ENPC.07_0000.HardwareTypeFilter"></Field>
+    </SendDataFormat>
+
+    
+    <RecvDataFormat result="0000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="HardwareType" type="ULong" propertyPath="ENPC.07_0000.HardwareType"></Field>
+      <Field name="CablelessSetupType" type="UShort" propertyPath="ENPC.07_0000.CablelessSetupType"></Field>
+      <Field name="CablelessSetupCapability" type="UShort" propertyPath="ENPC.07_0000.CablelessSetupCapability"></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="3000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="7000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="7FFF" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="07" function="0010" propertyPath="ENPC.07_0010">
+    
+    <SendDataFormat packetType="I">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="STAMode" type="Byte" propertyPath="ENPC.07_0010.STAMode"></Field>
+      <Field name="Channel" type="Byte" propertyPath="ENPC.07_0010.Channel"></Field>
+      <Field name="SSID" size="32" type="String" propertyPath="ENPC.07_0010.SSID"></Field>
+      <Field name="SecurityMode" type="Byte" propertyPath="ENPC.07_0010.SecurityMode"></Field>
+      <Field name="SecurityPassword" size="255" type="VarByteArrayBytePrefix" propertyPath="ENPC.07_0010.SecurityPassword"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="07" function="0020" propertyPath="ENPC.07_0020">
+    
+    <SendDataFormat packetType="I">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="EnableShared" type="Byte" propertyPath="ENPC.07_0020.EnableShared"></Field>
+      <Field name="Reserved" type="Byte" propertyPath="ENPC.07_0020.Reserved"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="0000" packetType="i"></RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="07" function="0030" propertyPath="ENPC.07_0030">
+    
+    <RecvDataFormat result="0000" packetType="p">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="SSID" size="32" type="String" propertyPath="ENPC.07_0030.SSID"></Field>
+      <Field name="SupportClientCount" type="Byte" propertyPath="ENPC.07_0030.SupportClientCount"></Field>
+      <Field name="ClientCount" type="Byte" propertyPath="ENPC.07_0030.ClientCount"></Field>
+      <Field name="SecurityMode" type="Byte" propertyPath="ENPC.07_0030.SecurityMode"></Field>
+      <Field name="SecurityPassword" size="255" type="VarByteArrayBytePrefix" propertyPath="ENPC.07_0030.SecurityPassword"></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+  
+  <PacketFormat deviceType="07" function="0100" propertyPath="ENPC.07_0100">
+    
+    <SendDataFormat packetType="I">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="LockMode" type="Byte" propertyPath="ENPC.LockMode"></Field>
+      <Field name="Timeout" type="UShort" propertyPath="ENPC.LockTimeout"></Field>
+    </SendDataFormat>
+    
+    <RecvDataFormat result="0000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath="MACAddress"></Field>
+      <Field name="LockStatus" type="Byte" propertyPath="ENPC.LockStatus"></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="1000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+    <RecvDataFormat result="2000" packetType="i">
+      <Field name="MACAddress" type="MACAddress" propertyPath=""></Field>
+    </RecvDataFormat>
+  </PacketFormat>
+</ENPC>
