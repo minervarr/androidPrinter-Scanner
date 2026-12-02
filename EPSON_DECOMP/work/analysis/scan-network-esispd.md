@@ -53,6 +53,55 @@ Total sent = n + 12 (16-bit). Packet is zero-initialised before filling. Callers
 
 Not established: what each type byte means (0x10/0x20/0x21/0x22), reply framing (the two `DDRead` call sites 0x10021701, 0x10021df1), and whether IS/NT are the same on USB and TCP. "IS"/"NT" and the 12-byte header are consistent with the network-side protocol seen by `ISDWrite` but the TCP stream content itself was never observed.
 
+## IS command table and reply framing (4c third pass; derived from decompiled callers)
+Replies use the same 12-byte header: the client reads 12 bytes (`FUN_100216e0(this, buf, 0xC)`), validates them with a virtual method (vtable +0x68, returns 0xA6 on failure), takes the payload length from header bytes 6..9 big-endian, allocates and reads that many bytes (`FUN_10015790`).
+
+| IS type / sub | Sender (address) | Payload | Reply handling | Meaning |
+|---|---|---|---|---|
+| `0x20 / 0` | 0x100149f0 (ev_445d378d...) | two big-endian u32 (param_1, param_2) + caller data | status stored in `this+0x2e` | data write with an (a, b) header (likely address/offset + length; semantics unknown) |
+| `0x21 / 0` | 0x10015100 (ev_2f348a35...) | optional 7 bytes `01 A0 04` + u32 BE (from `this+0x3e`), sent only when `FUN_10015f40()` is true; else empty | reads reply; payload `06` (len 1) = OK, else error 0xAE | command with an ACK reply (`0x06`) |
+| `0x21 / 1` | 0x10015250 (ev_1cd8b07e...) | empty | reads reply header + payload (length from header) | query: returns a payload block |
+| `0x10 / 0` | 0x10015330 (ev_96a383a0...) | empty | none read here | no-payload command; same dispatcher also routes type 1 with sub 0x0C / 0x19 through a virtual method (+0x6C) |
+| `0x22 / 0` | 0x10015a00 (ev_d9d67bf8...) | built by `FUN_10015ca0` from three encoded segments plus a 4-byte header word | status in `this+0x2e` | composite parameter block (likely scan settings); encoder not decoded |
+| `0x22 / 1` | 0x10015d70 (ev_7151bb86...) | `FUN_10015ca0(1, 1, {0x18, 0}, ...)` | status in `this+0x2e` | parameter block selected by id 0x18 (not decoded) |
+
+Observed constants: ACK byte `0x06`; error codes used by this layer include 0xA6 (bad reply header), 0xA8 (allocation), 0xAA (unsupported call), 0xAE (reply not ACK), 0xAC (no buffer). Type/sub meanings above are labelled by shape, not by any vendor symbol: **names are our inference**.
+
+**Record encoder** `FUN_10015ca0(a, b, data, len, &out, &out_len)` (ev_ea720acc...; derived): output = `u32 BE a` | `u32 BE b` | `data[len]`, `out_len = len + 8` (16-bit). The `0x20` payload header and the `0x22/0` block are built from this record type (the `0x22/0` block concatenates a 4-byte BE word and three such records, then wraps the whole in one more record before the IS header). So the scan parameter payload is a nested list of `(a, b, data)` records; the field meanings (a, b) are unknown.
+
+## Remaining packet kinds (4c fourth pass; derived)
+- **`0x22/1` with record `(a=1, b=1, data=[0x04])`**, sender 0x10015fe0 (ev_696f14b0...): the same shape as the earlier `0x22/1` sender, which uses `data=[0x18]`. So `0x22/1` carries a one-record "select parameter id" payload; ids seen so far: 0x04 and 0x18.
+- **The 0x4A4-byte buffer** (sender 0x10021a80, ev_4b67000e...): the object's prebuilt 1188-byte buffer (`this+8`, error 0xAC if null) is sent verbatim with no IS header added here, so it presumably already carries one; it is the **job/scan-parameter block** (inference from position in the flow, not from a name). The reply loop after it is the clearest picture of reply semantics:
+  - Read a 12-byte reply header and validate it (vtable +0x68; failure = 0xA6).
+  - **Header byte 2 (type) = `0x82`**: final reply, leave the loop. **`0x84`**: an interim status packet; anything else = error 0xA7.
+  - For `0x84`, the payload length is header bytes 6..9 BE; read it, switch on its first byte: `1` -> call a virtual method (+0x18) with value 2 (progress/continue); `2` -> error 0x93; `3` -> error 0x97 only when the model-class byte at `this+5` is `'G'`; `0x10` -> 0x94; `0x11` -> 0x95; `0xFF` -> 0x96; other values leave the loop. Then read the next 12-byte header.
+  - After the loop the final payload must be exactly 8 bytes (else 0xA9); if any byte is non-zero (byte 4 is allowed to be 0x04), error 0xA4. All-zero (modulo byte 4's 0x04) means success.
+  So **replies mirror requests: a 12-byte header with a reply type byte (`0x82` final, `0x84` interim) followed by `len` bytes; the final status is an 8-byte flag field.**
+- **"NT" 14-byte packet** (0x10022430, ev_25bb4750...): bytes `4E 54 11 00 | 00 0C | 00 00 00 02 | 00 00 | b1 b0` = magic `NT`, type `0x11`, sub 0, header size 0x0C, payload length 2, payload = two caller bytes (`param[1]`, `param[0]`). Sent only if capability bit 1 of the global flags at `0x1003b6a0` is set. If the first caller byte is 0, a reply is read (12-byte header + payload) and its first two payload bytes are returned. So `NT` is a second, capability-gated command family with the same 12-byte frame (type `0x11` here; the generic builder at 0x10020ac0 takes any type byte and up to two optional parameter bytes before the payload).
+
+## Command object, vtable and the legacy single-byte commands (4c fifth pass; derived)
+Object layout (constructor `FUN_10013b30`, ev_d5c497df...): vtable `0x1003390c`; `+4` byte flag (opened); `+5` **current command byte**; `+8` zeroed 0x4A4-byte buffer (the job block sent at 0x10021a80); `+0x1c/+0x20/+0x24/+0x28` reply buffer, read offset, size, and the command byte it belongs to; `+0x2a` = 300 (default, unit unknown); `+0x2e` last status/error code. The vtable (ev_f4f1024c...) has 48 entries; relevant ones: [6] `0x10022430` = the `NT 0x11` sender, [7] `0x10013ca0`, [11] `0x10013ef0`, [23] `0x10020ac0` = the generic `NT` builder, [25] `0x10021360`, [26] `0x10022350` = reply-header validator, [27] `0x10014580`.
+
+- **`0x10013ca0(cmd)`** (ev_f95254c2...): if `cmd == 0x06` return OK without sending; otherwise call `NT`-builder `(type=1, cmd, 0, no payload)` i.e. **`NT 01 .. <cmd>`** carries the byte `cmd` as a legacy command; if `cmd == 0x18` call vtable[25] afterwards (cancel/reset path). The `0x06` and `0x18` constants are the ASCII ACK and CAN control codes, consistent with the classic ESC/I handshake (inference).
+- **`0x10013ef0(buf, n)`** (ev_15164d2d...): reads `n` reply bytes for the current command `this+5`. For the command bytes **`?` (0x3F), `F` (0x46), `G` (0x47), `I` (0x49), `f` (0x66), `q` (0x71), `0xE2`** the reply is fetched once into the reply buffer by `FUN_10021760` and then served in slices (offset at `+0x20`); for any other non-zero command bytes it reads directly with `FUN_100216e0`. If the command is `G` and the read fails, `this+5` is cleared.
+- Reading: the IS family looks like the new framed (ESC/I-2 style) channel and the NT family is the older ESC/I command set tunnelled in the same 12-byte frame; command bytes `F`/`G`/`I`/`f`/`q`/`?` are therefore the first targets for status/identity/capability decoding. (Inference; naming by comparison with public ESC/I references is allowed but must not copy code.)
+
+## Reply pump (vtable[25] 0x10021360, ev_7334ec73...; derived)
+Loop: read 12-byte header, validate (vtable[26] 0x10022350, else 0xA6), take payload length (bytes 6..9 BE), switch on header byte 2 (reply type). Two reply-type sets depending on object byte `this+6` (mode flag):
+- mode 0: `0x81` = short reply (<= 2 bytes), `0x83` = **bulk data chunk**, `0x84` = interim status.
+- mode 1: `0x88` = short reply, `0x89` = bulk data chunk, `0x84` = interim status.
+- `0x82` = final reply (seen in the job-block sender).
+Short reply: payload byte `0x06` (ACK) = OK; `0x15` (NAK) accepted only after a data transfer whose first 6-byte sub-header had flag `0x20` in its second byte; anything else = error 0xAE.
+Bulk data chunk (`0x83`/`0x89`): allocates a 32 KB (0x8000) scratch buffer; in mode 0 the first 6 bytes of the payload are a sub-header (byte 1 bit `0x20` = last block) and the rest is image data, read in <= 0x8000 slices. (Here the data is discarded into the scratch buffer; the real image consumer is a different path, still to find.)
+Interim status `0x84` payload byte (via FUN_10021f60): 1 = continue (vtable[6] called with 2), 2 -> 0x93, 3 -> ignore, 0x10 -> 0x94, 0x11 -> 0x95, 0xFF -> 0x96. The variant at 0x100220b0 additionally maps 1 -> 0x92, 3 -> 0x97.
+Meaning of the error numbers 0x92-0x97 is not known from this DLL (likely cover-open / paper / ADF / busy classes; to be matched with `esscncl.dll` message tables).
+
+## API surface of esdevcl.dll (observed)
+Exports only `PMQueryInterface` (returns global `DAT_1003b690`, the plugin-manager object), `PMQueryHwInfoW` (calls its vtable +0xA0), `PMSUInterfaceW`, `DllMain` (ev_ae3994c5..., ev_9242b586..., ev_61650529...). All scan operations are therefore reached through that object's vtable by `esscncl.dll` / `esui.dll`; mapping that vtable (setters for resolution, area, colour, start scan) is the remaining route to the job-block layout. It is a large C++ surface; reverse-deriving it from callers is slow compared with the open ESC/I references.
+
+## `DeviceIoControl` use in `esdevif.dll` (observed in disassembly; names are from public Windows headers)
+Three call sites: 0x10013969, 0x10013e6e (IOCTL `0x00041018` = `IOCTL_SCSI_GET_ADDRESS`, 8-byte output buffer), 0x10014147 (IOCTL `0x0004D004` = `IOCTL_SCSI_PASS_THROUGH`, input structure 0x2C bytes = `sizeof(SCSI_PASS_THROUGH)` on x86, output 0xCC; the CDB bytes set before the call are `0x12 ... 0x24`, an INQUIRY with allocation length 36). So this DLL's IOCTL use is the **SCSI-class path (device lookup + INQUIRY)**, not a vendor-specific USB bulk protocol. Together with `WNASPI32.DLL` and `STI.DLL` imports, the USB/SCSI scanner path goes through Windows SCSI/STI/WIA plumbing; **USB endpoints for the L365 are still unknown** and may live in the WIA/STI minidriver (`ModUsd.cab`: `esw2ud.dll`, `eswiaud.dll`, `esxw2ud.dll`, `esxwiaud.dll`) or the kernel driver, not here.
+
 ## Next
 0. (partly done) Open `esdevcl.dll`; find callers of the `DDWrite`/`ISDWrite` imports (GetProcAddress by name) and the `SendCommandThread` body for the command constants.
 1. `xrefs` on `esdevif.dll` `DeviceIoControl` for the USB IOCTLs.
