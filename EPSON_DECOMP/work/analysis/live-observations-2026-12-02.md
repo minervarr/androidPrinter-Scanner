@@ -72,3 +72,10 @@ Source read: `epsonds-net.c`, `epsonds-cmd.c`, `epsonds-cmd.h` (sane-backends, G
 - ESC/I-2 text commands inside `0x20/0` writes: 12-byte request `"%4.4sx%07x"` = command, `x`, 7 hex digits of parameter length: `INFOx0000000`, `CAPAx0000000`, `STATx0000000`, `RESAx0000000`, `FIN x0000000`, `CAN x0000000`, `TRDTx0000000`, `IMG x0000000`; with parameters `PARAx...`, `MECHx...`. Reply = 64-byte header `<cmd>x<7 hex len>#...`; a busy device answers `#nrdBUSY` (INFO is retried up to 4 times, 2 s apart). The announced data block is then fetched with the read-request frame.
 - Session end: `FIN x0000000` (retried up to 10 x on BUSY/IO error, 5 s apart), then the unlock frame.
 - Lessons for my earlier lock incidents (inference): the scanner holds the lock until a clean `FIN` + unlock; leaving a request unread or the session half-finished strands it. The Windows driver files contain no `INFO`/`CAPA` text, so for this model the text commands are a hypothesis to test, not an established fact.
+
+## Third session: first NT-framed ESC/I probe (after the user restored the printer)
+- Banner returned to idle (`01 02 00 00 00`). Lock (timeout 300) -> ACK `06`.
+- Sent `NT 01` frame carrying `1B 49` (ESC I): `4e 54 01 00 00 0c 00000002 0000 | 1b 49`.
+- **Reply (observed):** `49 53 90 00 30 0c 00000001 0000 | a0` - an `IS` frame of type `0x90` with a 1-byte payload `a0`; then the scanner **reset the TCP connection** (no further data, unlock could not be sent).
+- Afterwards the banner was idle again, i.e. the abrupt close released the lock (unlike the earlier unread-reply incidents).
+- Reading (inference, unverified): `a0` is a status/error byte (the static notes list 0xA4-0xAE as error codes), so a bare `ESC I` over `NT` outside a proper session start is rejected and the connection dropped. Type `0x90` is a new reply type not in the earlier table. Do not retry ESC F/f blindly; find the session-start sequence in `esdevcl.dll` first.
