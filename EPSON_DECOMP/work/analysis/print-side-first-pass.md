@@ -60,6 +60,25 @@ Caveat: this DLL (`E_JHMMD9`) is a utility module, so the table may be the maint
 ### Status request selector (`FUN_10003f70` in EBPLPT5; ev_625ef666...)
 Observed mapping of request id -> request text and two small byte parameters (names of the parameters unknown; they look like reply-prefix/field lengths): `0x10010003` -> `"@BDC ST\r\nST:"` with params (12, 12), or `"@BDC ST2\r\n"` when the caller passes flag 1; `0x10010002` and `0x10010004` -> `"@EJL STATUS CODE="` with params (13, 10); `0x10000005`/`0x10000006` -> the two short binary strings from the previous section. Also a `"@BDC PS\r\nST:"` literal at 0x10032840 (referenced from 0x1000406d, not decompiled). So the printer's status channel is a text request `@BDC ST` answered by a record starting `ST:` (binary/ASCII layout of the body unread), with `@BDC ST2` as an extended form. Next: decompile the consumer of the `ST:` reply (caller of `FUN_10003f70`) to get ink/status field offsets.
 
+## ECHOAPI2 print engine = `E_JHMMD9.DLL` (4d seventh pass; correction of the earlier "utility module" guess; sha256 9145fad5...2f36, image base 0x674a0000)
+**Identity (observed):** the export directory names it `ECHOAPI2.dll`; exports `InitJob, InitPage, TerminatePage, DestroyJob, ResetJob, TerminatePageEx, BandOutEx` (ev_38aa017e..., ev_2b10ea14..., ev_69429160..., ev_1efa24fa..., ev_0bbe1236...). `InitJob` allocates a 0x170-byte job object; `InitPage` (FUN_674a3a2c) fills page geometry and creates a 0x430-byte "page-out" object; `BandOutEx` (FUN_674a29e9) runs the halftone/band stage and then FUN_674a2962 emits band data; `TerminatePage` (FUN_674a2a94) finishes the page. The driver (`E_JMAI50`/`E_JDSP50`/`E_JJB050`) calls into this engine; the stream goes out through `DrvSplWritePrinter`.
+**Emitter pattern (observed):** the stream is assembled from tiny functions that copy constants from `.data` into the output buffer and return the byte count. Verified ones (ev_ec9216c6..., ev_462143c5..., ev_2d349c66..., ev_e56f4dc0..., ev_9e5a0446..., ev_f20d1598..., ev_5ef62f86..., ev_422b4bd2..., ev_504ee967..., ev_917868f7...):
+| function | bytes written | length |
+|---|---|---|
+| `FUN_674aeb6e` | `1B 40` (ESC @, reset) | 2 |
+| `FUN_674aeec5` | `1B 28 52 08 00 00 "REMOTE1"` (enter remote mode) | 13 |
+| `FUN_674aeedb` | `1B 00 00 00` (leave remote mode) | 4 |
+| `FUN_674aee14` | `0C` (form feed) | 1 |
+| `FUN_674aee24` | `0A` (line feed) | 1 |
+| `FUN_674aef2c` | `4C 44 00 00` (`LD`, no data) | 4 |
+| `FUN_674af28e` | `4A 45 01 00 00` (`JE`, job end) | 5 |
+| `FUN_674af14b(x)` | `49 52 02 00 00 <x>` (`IR`) | 6 |
+| `FUN_674af344(x)` | `44 50 02 00 00 <x>` (`DP`) | 6 |
+Also in `.data` at 0x674b7444: `1B 2E` (ESC `.` raster, parameters written at emit time) and `1B 28 65 02 00 ..` (ESC ( e) and the `1B 01 "@EJL 1284.4\n@EJL     \n"` entry string at 0x674b746A.
+**REMOTE1 command catalogue (observed table at 0x674b7484..0x674b7520; entries `<2 letters> <len16 LE> <data>`; the data length is the one declared by the driver; names mean nothing until confirmed):** `LD`(0) `CE`(1) `JE`(1) `SN`(1) then len-2 commands `CS PM CB PI NS PC TO IK AC PH IR PN DP NC`, then `SN`(3). Plus the ones seen earlier in other modules: `JS`(4), `ST`(2), `SM`(2), `st`(1), `TI`(8), `SS`(2), `JH`, `rj`, `VI`, `EX`, `ex`, `PP`.
+**Job/page skeleton (decompiled, partial):** the job-start function `FUN_674a8d53` emits, in order: `ESC @`, `ESC ( R REMOTE1`, [`IR 02 00 00 x` if flag 0x08 of the capability word], [extra block `FUN_674a7d4e` if bit 0x8000000], [`DP 02 00 00 00`], [`LD 00 00`], [block `FUN_674a7e22` or `JE`], `ESC 00 00 00`. The page function `FUN_674a89bf` emits form feed / line feed plus a `REMOTE1` block around page setup. Flags come from a per-model capability dword at object `+0x1dc..+0x1e0`, which is the next thing to decode (from the model tables).
+**What remains for the raster path:** `FUN_674a2962` (the writer that emits `ESC .` blocks and compressed raster lines) and the halftone/pass tables; those decide pass count, nozzle layout and compression. Public ESC/P-R documentation says each `ESC .` block carries a compression flag, bits per pixel, resolution and the line count; **not yet verified here**.
+
 ## Derived / inferred (names from public Epson and IEEE conventions; unverified here)
 - **CBT = Credit-Based Transport of IEEE 1284.4 ("Dot4")**: a multiplexing layer used on the local USB/LPT port, with sockets/services (`GetSocketID`, `GetServiceName`, `OpenChannel`, packet size). The driver therefore has four **protocol types** per port: 1 = CBT (1284.4), 2 = ESC/P-01, 3 = ESC/P-02, 4 = normal.
 - Device identification on local ports is the standard **IEEE 1284 Device ID** string (`MFG:...;CMD:...;MDL:...`), requested by `EBGetDeviceID`; `CMD:` literal appears in the monitors.
