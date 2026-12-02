@@ -145,3 +145,28 @@ On the first parameter letter, `FUN_10020bc0` initialises the block header `4E 5
 | `z` | 0x101 | `[0x12]` b0 / b1 / b2 / b3 | `0xA4` (R/r), `0x1A4` (G/g), `0x2A4` (B/b), `0x3A4` (M/m) | 256-byte gamma-style table; first argument byte selects the channel (`R G B M`, either case), table = next 256 bytes. `0x3A4 + 0x100 = 0x4A4` = end of block |
 Unused presence bytes seen in the code: `[0x11]` (never set by these setters), bit 3 of `[0x0d]`/`[0x0f]` bit 2 not used. The value sizes, the flag layout and the total (`0x4A4`) are consistent, so the block layout is **complete as to structure**; the *meaning* of each value (what code means "colour" or "300 dpi") is not yet decoded from the binary and is only suggested by the public ESC/I command letters.
 Consequence for `epsonctl`: a scan request is "build this block, set the presence bits, send `NT 01 ... 1B 47` after it" and can be encoded and unit-tested without hardware; the value meanings still need the live device or `esscncl.dll` callers.
+
+## Pass 8: session start, banner, capability flags, `this+6` (esdevcl.dll; session 4)
+
+Evidence: `ev_69b04aea...` (0x10014d40 decompile), disassembly of `0x10014d40`, `0x10013db0`, `0x10013d30`, `0x10022430`, `0x10017600` (objdump on the DLL; file offset == RVA for .text), `ev_70a5edd...`, `ev_b42c4b3...`. All derived (static), unvalidated on the wire except where marked.
+
+**Banner = session start (slot 47, `0x10014d40`, vtable `0x1003390c`+0xbc).**
+1. `0x10017600(transport)` opens the transport (calls the transport object's open callback at `+0x12`, sets `this+4`... on the *transport* object, not the command object).
+2. The host then **sends nothing**; it reads an unsolicited 12-byte header, validates it (vtable slot 26 `0x10022350`, else error `0xA6`), takes payload length from header bytes 6..9 (BE) and reads the payload.
+3. **Header byte 4 is a capability byte** (observed on the wire in session 3 as `30` in `IS 90 00 30 0C ...`). Global `DAT_1003b6a0` = `0x07`; if `byte4 & 0x20` -> `0x27`; if `byte4 & 0x10` -> `|= 0x10`. So the printer's `0x30` gives `0x37`.
+   - bit 0x02 gates `NT 0x11` (slot 6, `0x10022430`);
+   - bit 0x20 (`FUN_10015f30` returns `flags>>5 & 1`) selects the extended path in the ESC sender `0x10014690` (cmd `0x06`/`0x18` handling) and in the pump.
+4. Banner payload (`01 02 00 00 00` idle, observed): bytes 0-1 BE = protocol version (`0x0102`; `&0xFFF0` compared with `0x100`: above -> warn 0x81, below -> 0x82, flags only), **byte 2 = state**: `0x00` idle/OK (flags are set); `0x80`/`0x81` busy -> `0x10014fe0` parses the holder record, returns `0x88` (matches the observed busy banner `01 02 81 00 01 01 00 04 <ip>`); `0x82` -> return `0x90`; `0xFF` -> return `0x91`.
+   Return codes `0x88/0x90/0x91` are **host-side error codes**, not wire types. Do not confuse them with wire reply type `0x90`.
+
+**`this+6` = wrapper mode of the last command sent (not a session state).**
+- ctor sets it 0. `FUN_10013db0` (ESC-mode sender, vtable method) sets `this+6=0`; `FUN_10013d30` (FS-mode sender) sets `this+6=1`.
+- ESC sender: cmd byte `X` -> `NT builder(type=1, param2=0x1B (ESC), param3=X, payload)`; FS sender: `NT builder(type=8, 0x1C (FS), X)`. This is why `NT type 1` = ESC and `NT type 8` = FS.
+- Reply pump (`0x10021360`) expected reply types by mode: `+6==0` (ESC): `0x81` (data? ack/short, <=2 bytes payload), `0x83` (data stream), `0x84` (status/event); `+6==1` (FS): `0x88`, `0x89`, `0x84`. Any other wire type (e.g. `0x90`) falls to error `0xA7` in the Windows stack: **the Windows stack never expects a type-0x90 reply to an ESC command**.
+- Reply type `0x84` payload byte 0 (via `0x10021f60`, requires payload length 1): `1` -> host answers with `NT 0x11` payload `02 00`-style ack (slot 6, arg 2); `2` -> host error `0x93`; `3` -> ignore; `0x10` -> `0x94`; `0x11` -> `0x95`; `0xFF` -> `0x96`; others -> `0xAE`.
+
+**ESC sender details (`0x10013db0`, derived).** Index table for cmds `'A'..'z'` (0x41..0x7A): cmds `A B C D H K L M N ...` (table value 0) use the "buffered setter" path (`0x10020bc0`: they write into the 0x4A4 job block, `this+4=1`, nothing is sent). Cmds with table value 1 (including `E F G I J O P ...`) are sent immediately as `NT 01 1B <cmd>`; if a job block is pending (`this+4 != 0`) and cmd is `G` (0x47) or `p` (0x70), the job block is flushed first (`0x10021a80` = NT type 2 frame, 1188 bytes). Cmds `@ ( ) w` clear the job block first. `'I'` (0x49) is an immediate command: **`NT 01 | 1B 49` is exactly what the Windows stack sends for ESC I.** Our probe was therefore byte-correct; the unexpected part is the device's `0x90` reply type.
+
+**`NT 0x11` (slot 6, `0x10022430`, gated by flag bit 0x02; derived).** Frame `4E 54 11 00 | 00 0C | 00 00 00 02 | 00 00 | <param[1]> <param[0]>`. If the 16-bit param is zero the host reads one reply (12-byte header + payload) and returns the first two payload bytes in `param[2..3]`: a **query**. A nonzero param is send-only. Not yet known what the query returns; this is the only capability-gated pre-command exchange found.
+
+**Unknown (still):** meaning of wire reply type `0x90` (payload `A0` in our probe); whether the device requires `NT 0x11` query or another step (e.g. a mode switch via `IS 0x10`) before it answers ESC commands with `0x81/0x83/0x84`; whether the PM interface (`PMSUInterfaceW`, `0x100206f0`) op sequence (ops 0..0x12) calls slot 47 then `NT 0x11` first. The caller chain of slot 47 goes through global object `0x1003b680` (`FUN_1001f090`); its class vtable is not yet identified.

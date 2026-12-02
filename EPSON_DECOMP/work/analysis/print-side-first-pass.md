@@ -104,3 +104,21 @@ Also in `.data` at 0x674b7444: `1B 2E` (ESC `.` raster, parameters written at em
 2. Decode the ST2 reply parser (ink levels/errors) and the DeviceID request.
 3. Inspect `ecbteg.dll` for the 1284.4 command bytes (Init/OpenChannel/Credit) and the service name used for printing.
 4. Identify the print-data language in `E_*` / `e0g*` modules (ESC/P-R framing, raster, compression).
+
+## Pass 9 (session 4): who binds the driver chain modules by ordinal (derived, disassembly + export tables)
+
+Method: `objdump -d` on the DLLs plus a PE export-table dump; no decompiler output cited here, so no Evidence IDs. Export ordinals (observed from the export tables):
+- `E_JHMMD9.dll` (ECHOAPI2): ordinal base 10, `InitJob`=10, `InitPage`=11, `TerminatePage`=13, `DestroyJob`=14, `ResetJob`=15, `TerminatePageEx`=16, `BandOutEx`=17.
+- `E_JIRCG6.dll` (IRAC): `IRAC_StartJob`=501, `EndJob`=502, `StartPage`=503, `EndPage`=504, `DrawData`=505, `GetMemorySize`=506, `AbortJob`=507, `GetValue`=508.
+- `E_JHC7D0.dll` (halftone): `EphtInit`=1, `EphtEnd`=2, `Halftone`=3, `HalftonePageEnd`=4, `EphtWorkSize`=5, `HalftoneOutColorOrder`=6, `HalftoneOutColorNum`=7 (plus `_A_*` stdcall aliases 8..14).
+- `E_JSN0GE.dll`: no export directory.
+
+Hosts (all name-free; the module name comes from the VIF `OutputModule` / `HalftoneEngineModule` / `OutPutResource` keys at run time, which is why string search for `InitPage` only hits the callee):
+- `E_JJB050.dll` `0x1001b3a0` (ordinals 2,3,4,5 on the module at `this+0x1458`) and `0x1001ca4c` (4,7,0xB on `this+0x14d8`) bind the **halftone** module (`Halftone`/`HalftonePageEnd`/`EphtWorkSize`). `0x1001a37c..0x1001a464` binds a red-eye module by name (`DRVRedEye_*`). Not the raster writer.
+- `E_JDSP50.dll` `0x1000bf46` and `E_JMAI50.dll` `0x1004e05c` bind a module by ordinals `4,7,0xB,0xD,0xF` (required) and `9,0x13,2,6,0x11,0x15` (optional), storing pointers at `this+0x4d2c..0x4d50`. These ordinals do **not** match `E_JHMMD9` (base 10, no ordinal 4/7), so this table belongs to another module of the chain (most likely the one named by `OutputModule` in the VIF at a different level, or a dispatcher DLL). It is the real next target: identify the module this loads (the name is built at `0x1000bf33` from a buffer at `ebp-0x21c`; `0x1000bf3a` calls IAT `0x10001060`, probably `LoadLibrary`), then find which of the loaded functions is the page-out call.
+
+Next: decompile `E_JDSP50` around `0x1000bf33` (name source) and `0x1000e339` (called right after the binding), then trace the pointer at `this+0x4d4c` (ordinal 0xB) to its call sites.
+
+### Pass 9 correction (same session; derived from export tables + disassembly)
+The ordinal table bound by `E_JDSP50 0x1000bf46` / `E_JMAI50 0x1004e05c` (4,7,0xB,0xD,0xF; optional 9,0x13,2,6,0x11,0x15) is **`E_JAUDF1.dll`** (ordinal base 2: CreateKeyExW, OpenKeyExW, DeleteKeyW, CloseKey, EnumKeyExW, QueryValueExW, DeleteValueW, SetValueExW, EnumValueW, QueryInfoKeyW, DataBackUpW), i.e. a registry-virtualisation helper. It is **not** the raster writer; ignore the "next target" in the Pass 9 text above. `E_JJB050 0x10010b93` binds `CreateStampBitmap`/`DeleteStampBitmap` (stamp module), also unrelated. `E_JDSP50` is the spooler-side module (`DrvSplStartDoc2/StartPage/WritePrinter/EndPage`), so the data it forwards to the port is the finished page stream.
+Module-path resolver: `E_JDSP50 0x1002cf0d` and `E_JJB050 0x10030f57` take a numeric module id (ids seen: JDSP 0x13, 0x1e (=AUDF), 0x23, 0x2c, 0x2d; JJB 0, 2 (stamp), 0x1d, 0x1e, 0x20, 0x8) and build a file path; the id->VIF-key mapping is unread. Still unfound: the caller of ECHOAPI2 ordinals 10-17 (no host binds them by name or by these ordinals; likely resolved via the id table, or called through `E_JIRCG6`/`E_JSN0GE`).
