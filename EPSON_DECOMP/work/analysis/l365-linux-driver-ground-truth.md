@@ -1,0 +1,30 @@
+# L365 Linux driver: ground-truth job stream (2026-12-03)
+
+Source: `binariesAndMore/epson-inkjet-printer-201401w-1.0.2-1.src.rpm` (official Epson Linux driver for "L455_L456_L36x_L22x_L31x_L13x"; contains `EPSON_L365.ppd`, the closed core library `libEpson_201401w.so.1.0.1`, its resource data, the open CUPS filter source, and the `epcgapi.h` API). The rpm was extracted into a scratch directory only; `binariesAndMore/` is untouched.
+
+Method (observed): a small harness (not in the repo) `dlopen`s the vendor core library exactly as the CUPS filter does (`epcgInitialize("L365 Series")`, `epcgSetResource(1, Epson_201401w.1.data)`, set options, `epcgStartJob`, `epcgStartPage`, `epcgRasterOut` per row of RGB, `epcgEndPage`, `epcgEndJob`) with a write callback to a file. No printer was involved. The library does the halftoning (it takes RGB rows, 3 bytes per pixel, `printable width x height` pixels).
+
+## What the L365 print stream is (observed)
+The L365 uses the **ESC/P raster language, not ESC/P-R**, in this driver. The `setq`/`dsnd` strings in the library belong to other models in the same binary. The stream is the same family as the Windows IRAC path (`ESC i` 9-byte row headers, PackBits). This resolves the "plane order and colour bytes" blocker of Pass 11x.
+
+Job preamble (every job, observed):
+`00 00 00 1B 01 "@EJL 1284.4\n@EJL     \n"` (leave packet mode), `ESC @` x2, `ESC ( R 08 00 00 "REMOTE1"`, then remote commands `name[2] len16-LE payload`:
+`TI` len 8 `00 <year u16 BE> mon day hour min sec`; `JS` len 4 zeros; `JH` len N `00 00 00 00 00 00 + <job name>`; `HD` len 3 `00 03 04`; then `1B 00 00 00` (exit remote mode); then two `ESC ( d FF 7F` blocks of 32767 zero bytes (observed; purpose unknown, likely buffer flush); then a second `@EJL` / `ESC @` x2 / `REMOTE1` block with `TI`, `PM 00 00`, `DP 00 00`, `SN 00`, `MI 00 01 00 00`, `US 00 00 01`, `US 00 01 00`, `US 00 02 00`, `US 00 05 00`, `FP 00 00 00`, `PP 00 01 00`, `1B 00 00 00`.
+Page header (standard quality, plain, A4, colour): `ESC ( A 09 00 <9 zero bytes>`, `ESC ( G 01 00 01`, `ESC ( U 05 00 04 04 04 A0 05`, `ESC U 00`, `ESC ( i 01 00 00`, `ESC ( C 04 00 <u32 LE page length>`, `ESC ( c 08 00 <i32 LE top> <i32 LE bottom>`, `ESC ( S 08 00 <u32 LE paper width> <u32 LE paper length>`, `ESC ( K 02 00 00 02`, `ESC ( K 02 00 02 02`, `ESC ( D 04 00 40 38 50 28`, `ESC ( m 01 00 <mode>`, `ESC ( e 02 00 00 <dot>`, then repeated: `ESC ( v 04 00 <u32 LE relative advance>`, `ESC i <colour> <comp=1> <bits=2> <u16 LE bytesPerRow> <u16 LE rows>` + PackBits data, `0D`. Page end: `0D 0C`, `ESC @`, `ESC ( R REMOTE1 "LD"` block, `1B 00 00 00`, `ESC @`, `REMOTE1 "JE 01 00 00"`, `1B 00 00 00`.
+
+## Field values seen when varying options (observed; labels inferred)
+| Setting | Effect |
+| --- | --- |
+| A4 / Letter / 4x6in | `ESC ( C` = 4209 / 3960 / 2160 (360 dpi lines); `ESC ( S` width/length = 2976x4209 / 3060x3960 / 1440x2160 |
+| Standard / Draft / High quality | `ESC ( U` `04 04 04` / `08 08 04` / `02 02 04`; `ESC ( m` `20` / `10` / `30` |
+| Epson Matte, Premium Glossy | `ESC ( U` `02 02 02`; `ESC ( m` `52`; `ESC ( e` `00 12` instead of `00 11` |
+| Envelope #10 | `ESC U 01` (unidirectional) |
+| Grayscale | `ESC ( K` `00 01` / `02 01`; `ESC ( m` `21` |
+| Borderless | extra `ESC ( d` blocks and a different `ESC ( c` / `ESC ( v` |
+Printable area reported by the library for A4 bordered: 2892 x 4125 (equals the ESC/P-R reference table's A4 row).
+
+## Colour bytes and plane order (observed counts, derived mapping)
+`ESC i` colour byte values seen: 0, 1, 2, 4 (never 3). In a test page of a red band, a green band and a grey ramp, 1 and 4 co-occur in the red band, 2 and 4 in the green band, and 0 only in the grey ramp. Derived mapping: **0 = black, 1 = magenta, 2 = cyan, 4 = yellow**. Within a pass the library emits M then Y, with C and K at other positions of the interlace; the first 40 headers read `1 1 1 4 1 4 1 4 ... 2 1` (the band arrangement is the library's interlace schedule, not a fixed plane order).
+Row data is PackBits (`ESC i` comp=1): control `0x00..0x7F` = n+1 literals, `0x81..0xFF` = repeat 257-c times; `0x80` not seen. Bits per pixel byte = 2 in all jobs seen. Bands are 60 rows of up to 724 bytes (about 2896 pixels at 2 bits).
+
+Not yet decoded: the exact meaning of `ESC ( c`, `ESC ( D`, `ESC ( v` values and the interlace schedule. Not validated on the printer.
