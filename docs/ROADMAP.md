@@ -1,4 +1,26 @@
-# STATUS (updated 2026-12-02, end of session 3): read this first after a context reset
+# HANDOFF (2026-12-03, end of session 6): read this first, it supersedes the older STATUS block below
+
+**Goal:** clean-room cross-platform print + scan app `epsonctl/` for the Epson L365, from the Windows package and the vendor Linux library. **Both are working on the real printer** (A4 Standard print, scan to 24 s per A4 page at 150 dpi). Everything is committed locally with `git_wrapper commit` in both repos (umbrella and `epsonctl/`); nothing was ever pushed. `make test` from `epsonctl/`: 18/18.
+
+**Standing rules:** `git_wrapper` only, never push; never touch `binariesAndMore/` or `work/extracted/`; no installs/releases; printer control only (no telemetry/cloud); no personal identifiers (serial, MAC, SSID, hostname, e-mail, printer IP) in the repo; label static results "derived, unvalidated"; **printing and maintenance need the owner's explicit yes each time** (head cleaning separately, it uses ink); scanner: TCP 1865, lock timeout 30, exact expected reply length, always `IS 21/1` unlock in a `finally`, send a setter parameter only after its command was ACKed (a stray byte stalls the session ~40 s).
+
+**Done and validated live (observed):** ESC/P raster job framing, Standard A4 interlace schedule, halftoner + tone curve, margins (`layout.h`), one clean-room test page printed and scanned back; scanner command channel, strips, block mode (`ESC d`), gamma table; printer discovery (ENPC) and SNMP status; one PDF test page (text + square) sent via `pdftoppm -r 300 -singlefile` + `epsonctl-print ... --host`, printer finished (page itself not yet checked by the owner).
+**Done offline (derived, never printed):** Draft/High schedules (offsets measured with vendor single-line probes), Matte/glossy schedule (351 passes, 59-row bands, our own dot split), 16 paper sizes (`paper.h`; only A4 printed), maintenance streams (nozzle check, head cleaning; never sent), duplex decoded (L365 has no auto-duplex; `DP` stays 0).
+**Settled facts:** L365 scanner has no ADF/TPU/duplex (`FS I` widths 0). Supported setters: `C D R A d z g t N`; `ESC L Q B M s K` NAK; `ESC Z 02` rejected. Colour bytes 0=K 1=M 2=C 4=Y; vendor Matte/High/Draft numbers are in `l365-linux-driver-ground-truth.md`.
+
+**Open, all need the owner:**
+1. Look at / scan the PDF test page: text legible, square solid, margins right?
+2. Second tone-curve test page ("how does the grey ramp look?"): refine the curve per colour plane from a scan.
+3. Print one page each of Draft, High, Matte (and one non-A4 paper) to validate those schedules.
+4. Banding (faint horizontal lines about every 1 cm, head/maintenance issue): owner said "Not now" to the nozzle check; when yes, send `ec_escp_maint_nozzle_check` once, ask what the pattern shows, head cleaning only on a separate yes; then reprint the test page to compare. Unknown: whether `PP`/`EX` records are required for NC.
+5. Unknowns left: `FS I` flags `10 08`, `FS W` parameter block, vendor Matte dot pattern, envelope top margin (assumed 42 px), borderless on plain paper (dropped by the printer, can wedge it: hypothesis), manual-duplex helper (optional).
+6. Optional later: GUI/Android frontends, `epsonctl-scan` options (brightness etc. must be host-side), generating `escp` codecs from spec JSON.
+
+**Where things are:** core `epsonctl/libs/firstparty/epsonctl_core/{include/epsonctl,src/*,tests}`; CLIs `epsonctl/cli/{scan,print}.c` (`EPSONCTL_PAPER`, `EPSONCTL_QUALITY=draft|high|matte`); probe tools `EPSON_DECOMP/work/tools/probes/` (need the vendor source RPM to rebuild the harness); evidence `EPSON_DECOMP/work/analysis/{l365-linux-driver-ground-truth,live-observations-2026-12-02,print-side-first-pass,scan-network-esispd}.md`. Printer address is DHCP: ask the owner or rescan with ENPC (UDP 3289 broadcast). Session scratchpad files (vendor jobs, harness binaries) are temporary and not in the repo.
+
+---
+
+# OLDER STATUS (2026-12-02, sessions 3-5; kept for history, superseded by the HANDOFF above)
 
 The printer is now **available** (user's own L365 on the LAN, address is DHCP and kept out of the repo; ask the user or rescan with ENPC). Static analysis is still the main work, but live read-only contact has started. Claims are tagged observed (wire/binary), derived (decompiled code), inferred, unknown. No personal identifiers (serial, MAC, SSID, hostname, user e-mail) go into the repo.
 

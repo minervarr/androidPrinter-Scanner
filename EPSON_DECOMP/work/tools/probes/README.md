@@ -1,0 +1,4 @@
+# Probe tools (copied from a session scratchpad, 2026-12-03)
+- `h3.c`: harness that loads the vendor Linux library (`libEpson_201401w.so.1.0.1`, from the epson-inkjet-printer-201401w source RPM) and writes the print stream for a one-line test image. Build/run recipe: see `l365-linux-driver-ground-truth.md` ("vendor harness"). Env `LINE`, `CR/CG/CB` choose the row and colour; args are the library, resource file, output, then `Key=Value` options (`MediaType`, `PageSize`, `OutputPaper`, `PrintQuality`, ...).
+- `an.py`: decodes a vendor/clean-room stream into `('c', colour, nozzle rows, cumulative pos)` records (used for the schedule measurements).
+- `sess.py hex:replylen ...`: scanner session (lock, send `IS 20/0` commands, unlock). `probe_set.py LETTER:param ...`: two-step ESC setter probe that sends the parameter only after the command is ACKed. Both need `EPSON_IP` in the environment.
