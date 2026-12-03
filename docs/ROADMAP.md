@@ -196,6 +196,7 @@ Floyd-Steinberg RGB -> 4 planes of 2-bit density (C,M,Y,K), clean-room, unvalida
 
 ## Milestone 2026-12-03: first complete scan over the network
 Lock -> ESC C/D/R/A (two-step setters) -> ESC G -> 456-byte line blocks with ACK -> unlock; 152x152 px at 75 dpi returned a real RGB image. Open for scanning: higher resolutions and full-page area (max 10200x14040 at 1200 dpi from `ESC I`), ADF/duplex and the Windows GUI options (needs the remaining ESC/I commands: `ESC Z` gamma, `ESC L` etc.), the end-of-image/cancel handshake, a C session driver in the core.
+Duplex print: decoded statically; L365 has no auto-duplex (DP stays 0), manual two-sided is host-side only.
 Scan update: one `ESC G` is limited to roughly 4-5 MB of pixel data; full pages are scanned as strips with a y origin in `ESC A` (observed). The C session driver must strip automatically.
 
 ## Milestone 2026-12-03: clean-room print stream validated on the printer
@@ -203,4 +204,5 @@ Halftone + schedule + framing from `epsonctl_core` printed a correct test page (
 
 ## Done 2026-12-03: image/PDF print pipeline
 `ec_escp_render_job` (core, `escp_job.h`) renders any A4 page (RGB rows -> halftone with tone curve -> schedule -> framing) and `epsonctl-print` places a P6 PPM in the printable area (`layout.h`, margins subtracted) and writes a job file or sends it to 9100. PDF pages come from an existing rasteriser: `pdftoppm -r 300 -ppm in.pdf page` (available here), so no PDF library enters the core. Verified on a real scanned image (job file generated, 4.9 MB); not yet printed. Open: other paper sizes/qualities/media (schedules unknown), duplex, a GUI, maintenance (needs user approval), remaining scan options.
+Duplex print: decoded statically; L365 has no auto-duplex (DP stays 0), manual two-sided is host-side only.
 Scan update: the L365 has no ADF/TPU (`FS I` widths 0), so document feeder and duplex scanning do not exist on it. `ESC d` block mode brings a full A4 page at 150 dpi to about 24 s. Remaining scan options are single-byte setters (brightness, sharpness, halftone, colour correction, ...) with SANE-documented meanings, unprobed.
