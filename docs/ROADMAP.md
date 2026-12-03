@@ -1,3 +1,6 @@
+# CUPS DRIVER + ARCH PACKAGE (2026-12-03, session 7)
+`epsonctl/cups/` (filter, backend, PPD generator) and `epsonctl/packaging/arch/PKGBUILD` build `epsonctl-0.2.0-1-x86_64.pkg.tar.zst` (`makepkg -f`, no sudo). Verified offline only: `cupstestppd` PASS, filter == CLI bytes on the same raster, backend list runs. NOT done: install (needs sudo: `pacman -U`, `systemctl enable --now cups`), live queue test, multi-page back-to-back jobs on one connection (unvalidated), license field in PKGBUILD, GUI package, SANE scan backend. Live test page needs the owner's yes.
+
 # DECOMPILATION CLOSED (2026-12-03, session 7)
 Static analysis of the Windows package is finished: print (ESC/P-R) and scan (ESC/I over TCP 1865) both work on the real printer. Remaining unknowns (see the handoff below, items 4-5) need the printer, not more decompilation. Deliverable: the unified CLI `epsonctl` (`epsonctl/cli/epsonctl.c`: discover, status, print PDF/images, scan to png/jpg/pdf/ppm, papers). Built and offline-tested (18/18 core tests; print output byte-identical to `epsonctl-print` apart from the job timestamp; multi-page PDF splits correctly). `discover`/`status`/`scan`/`print --host` were NOT run live this session: the printer did not answer the ENPC broadcast from 192.168.18.x.
 
