@@ -6,7 +6,7 @@ Source: `epson-inkjet-printer-escpr` 1.8.10 (GPL, Seiko Epson), fetched from the
 The L365 advertises `CMD:ESCPL2,BDC,D4,D4PX,ESCPR1`: two print languages. The Windows driver path analysed so far (ECHOAPI2 + IRAC, host halftoning, colour planes whose order lives in an unlocated descriptor) is the ESC/P-style `ESCPL2` stream. The open driver instead uses **ESCPR1**: the host sends **24-bit RGB** and the printer does colour conversion and halftoning. **That path needs no plane order or colour-byte table.** For epsonctl this removes the plane-table blocker by design (pending a live check that the L365 accepts ESCPR1 jobs).
 
 ## ESC/P-R command framing (reference-observed)
-`1B <letter> <u32 LE payload length> <4-char name> <payload>` where the length counts name + payload fields as written by the driver (`paramSize` for the data command = 4-byte-name excluded? see below). Command table in the driver:
+`1B <class letter> <u32 LE paramLen> <4-char name> <params>`: `ESCPR_HEADER_LENGTH = 10` = ESC + class + 4-byte length + 4-byte name, and **`paramLen` counts only the parameter bytes after the name** (reference constants `ESCPR_HEADER_LENGTH 10`, `ESCPR_SEND_DATA_LENGTH 7`; total command size = 10 + paramLen). Command table in the driver:
 
 | Letter | Name | Payload (len) | Role (reference) |
 | --- | --- | --- | --- |
@@ -24,10 +24,10 @@ The L365 advertises `CMD:ESCPL2,BDC,D4,D4PX,ESCPR1`: two print languages. The Wi
 | `d` | `dsnd` | variable | send raster data (RGB) |
 | `d` | `jsnd` | variable | send JPEG data |
 
-Observed from the table initialisers: the 6-byte prefix is `1B <letter> <len32 LE>` (e.g. `1B 'j' 16 00 00 00`), followed by the 4-character name, then the payload bytes; `len` in the prefix equals name-less payload length plus 4? The tables show `setq` with `0x09` and 13 bytes after the 6-byte prefix, so **len = payload bytes (9) and the 4-char name is extra**; to be confirmed against `paramSize` below.
+Check against the table: `1B 'j' 16 00 00 00 "setj"` + 22 parameter bytes, i.e. paramLen `0x16` excludes the name (confirmed by the header constant).
 
 ## Raster data command `ESC d "dsnd"` (reference-observed, `epsonctl` target)
-`1B 'd' <u32 LE paramSize> 'd' 's' 'n' 'd' <u16 BE xOffset> <u16 BE yOffset> <u8 comp> <u16 BE dataSize> <data>`; `paramSize = ESCPR_SEND_DATA_LENGTH + compressedSize` (the fixed part is the 4-char name + the 7 bytes xOffset..dataSize), one line per command, lines sent in packets of 4090 bytes max when `LCOMSW_PACKET_4KB` is set. `comp`: 0 = none, 1 = RLE (the driver's `EPS_COMP_NON` / `EPS_COMP_RLE`).
+`1B 'd' <u32 LE paramSize> 'd' 's' 'n' 'd' <u16 BE xOffset> <u16 BE yOffset> <u8 comp> <u16 BE dataSize> <data>`; `paramSize = 7 + compressedSize` (the 7 fixed parameter bytes are xOffset 2, yOffset 2, comp 1, dataSize 2; the name is not counted), one line per command, lines sent in packets of 4090 bytes max when `LCOMSW_PACKET_4KB` is set. `comp`: 0 = none, 1 = RLE (the driver's `EPS_COMP_NON` / `EPS_COMP_RLE`).
 
 ## Run-length coding (reference-observed): PackBits at pixel granularity
 Unit = one pixel of `bpp` bytes (3 for RGB). Repeat group: control byte `0xFF - rep + 2` (`rep` 2..128 -> `0xFF`..`0x81`), then **one pixel**. Literal group: control byte `n - 1` (`n` 1..128 -> `0x00`..`0x7F`), then `n` pixels. A run starts when the next pixel equals the current one; a literal run stops before two equal neighbours. If the encoded size would exceed the raw size, the line is sent raw with `comp = 0`. This is the same control-byte scheme as our `ec_packbits` (byte granularity, observed in `E_JIRCG6`), so the clean-room encoder should generalise it to a pixel unit.
