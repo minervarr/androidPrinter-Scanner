@@ -79,3 +79,20 @@ Source read: `epsonds-net.c`, `epsonds-cmd.c`, `epsonds-cmd.h` (sane-backends, G
 - **Reply (observed):** `49 53 90 00 30 0c 00000001 0000 | a0` - an `IS` frame of type `0x90` with a 1-byte payload `a0`; then the scanner **reset the TCP connection** (no further data, unlock could not be sent).
 - Afterwards the banner was idle again, i.e. the abrupt close released the lock (unlike the earlier unread-reply incidents).
 - Reading (inference, unverified): `a0` is a status/error byte (the static notes list 0xA4-0xAE as error codes), so a bare `ESC I` over `NT` outside a proper session start is rejected and the connection dropped. Type `0x90` is a new reply type not in the earlier table. Do not retry ESC F/f blindly; find the session-start sequence in `esdevcl.dll` first.
+
+## ST2 field labels from the vendor parser (session 5; static, `eputy397.dll`; ev_c17347ab..., ev_722e181a..., ev_9767c4fa..., ev_2aa9c845..., ev_ed8401bf..., ev_52fff2c2..., ev_b5c4725d..., ev_96caf1c2...)
+Parser location (observed): `FUN_100168a0` finds `"@BDC ST2\r\n"` (else legacy `"@BDC ST\r\n"`; sets `this+4` = 1 or 0) and calls `FUN_1001682a`, which walks a 12-byte-entry table at `0x10001fd0..0x10002070` and calls `FUN_100166cd(this, id, slot)` per entry; that switch stores each field into the status object. Framing matches our codec (prefix, u16 length, `id len data`). A second walker `FUN_1000fc1a` iterates the same fields calling `FUN_1000fadc`, which for **id 0x04** scans its bytes as ASCII letters (`D` sets a flag at `+0x124` of a sub-object; `Q`, `R`, `S`, `T` clear globals).
+| field id | stored at (`this+`) | form | notes |
+|---|---|---|---|
+| 0x01 | 0x0C | 1 byte | printer status (observed 04 idle); matches Pass note |
+| 0x02 | 0x10 | 1 byte | error/second state byte (absent from our idle sample) |
+| 0x03 | 0xD4 | 1 byte | (absent in sample) |
+| 0x0C | 0xD8 | u16 (len must be 2) | (absent) |
+| 0x1D | 0xDC | 1 byte | (absent) |
+| 0x0E | 0xE0 | big-endian int, any length | (absent) |
+| 0x0F | table at 0x18, 3 dwords/entry, max 16 | **ink table**: data[0] = entry size (3 in our sample), then entries `(colour/slot id, index, level)`; level byte 0 -> 0, `'w'`/`'r'` (0x77/0x72) -> -3, `'n'` (0x6E) -> -2, other values kept (observed 0x69 for all four tanks; scale unproven) | strongest label: ink |
+| 0x04 | copied to +0xE8 (<= 0x40 bytes) | list of condition bytes: `0x42` sets `+0xE4`; `0x10..0x1F` marks ink slot (b-0x10) as error (-1); ASCII `D/Q/R/S/T` handled by `FUN_1000fadc` | **error/condition list**; absent while idle (observed) |
+| 0x2F | `+0x128 = 0` on presence | presence flag | observed `01` in sample |
+| 0x31 | 0x12C | 1 byte | (absent) |
+| 0x06 | 0x130 | u16 (len 2, bytes swapped) | observed `01 00` |
+Not handled by the vendor parser table (so not needed for status): 0x10, 0x13, 0x19 (observed `00 00 00 00 00 "unknown"`), 0x24, 0x28, 0x36, 0x37, 0x40 (serial). Their meaning stays unknown; they are likely used by other modules or are informational. Colour ids in the sample ink table are 03, 04, 05, 01 in that order; mapping colour id to C/M/Y/K is **unknown** (the four web-UI tanks are C, M, Y, BK in that order, which suggests but does not prove 03=C, 04=M, 05=Y, 01=BK).
