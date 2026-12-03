@@ -200,3 +200,6 @@ Scan update: one `ESC G` is limited to roughly 4-5 MB of pixel data; full pages 
 
 ## Milestone 2026-12-03: clean-room print stream validated on the printer
 Halftone + schedule + framing from `epsonctl_core` printed a correct test page (verified by scanning it back). Remaining print work: tone-curve calibration of the halftoner, PDF rasterisation, other qualities/media, maintenance (banding persists).
+
+## Done 2026-12-03: image/PDF print pipeline
+`ec_escp_render_job` (core, `escp_job.h`) renders any A4 page (RGB rows -> halftone with tone curve -> schedule -> framing) and `epsonctl-print` places a P6 PPM in the printable area (`layout.h`, margins subtracted) and writes a job file or sends it to 9100. PDF pages come from an existing rasteriser: `pdftoppm -r 300 -ppm in.pdf page` (available here), so no PDF library enters the core. Verified on a real scanned image (job file generated, 4.9 MB); not yet printed. Open: other paper sizes/qualities/media (schedules unknown), duplex, a GUI, maintenance (needs user approval), remaining scan options.
