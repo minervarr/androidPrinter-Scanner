@@ -1,3 +1,6 @@
+# DECOMPILATION CLOSED (2026-12-03, session 7)
+Static analysis of the Windows package is finished: print (ESC/P-R) and scan (ESC/I over TCP 1865) both work on the real printer. Remaining unknowns (see the handoff below, items 4-5) need the printer, not more decompilation. Deliverable: the unified CLI `epsonctl` (`epsonctl/cli/epsonctl.c`: discover, status, print PDF/images, scan to png/jpg/pdf/ppm, papers). Built and offline-tested (18/18 core tests; print output byte-identical to `epsonctl-print` apart from the job timestamp; multi-page PDF splits correctly). `discover`/`status`/`scan`/`print --host` were NOT run live this session: the printer did not answer the ENPC broadcast from 192.168.18.x.
+
 # HANDOFF (2026-12-03, end of session 6): read this first, it supersedes the older STATUS block below
 
 **Goal:** clean-room cross-platform print + scan app `epsonctl/` for the Epson L365, from the Windows package and the vendor Linux library. **Both are working on the real printer** (A4 Standard print, scan to 24 s per A4 page at 150 dpi). Everything is committed locally with `git_wrapper commit` in both repos (umbrella and `epsonctl/`); nothing was ever pushed. `make test` from `epsonctl/`: 18/18.
