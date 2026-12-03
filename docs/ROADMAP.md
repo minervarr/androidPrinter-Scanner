@@ -181,3 +181,6 @@ Rules that follow: `epsonctl_core` takes bytes in and gives bytes out (transport
 
 ## Pending (user request, 2026-12-03): maintenance for horizontal banding
 The A4 colour test prints with faint horizontal lines about every 1 cm (Draft and Standard, vendor-library stream, so likely nozzle/feed related). User wants to run the printer's maintenance (nozzle check, head cleaning) later. Leads: the open driver defines remote-mode maintenance commands (`CH` cleaning, `NC` nozzle check, `VI`), same `REMOTE1` envelope seen in the L365 stream; the Windows driver's maintenance tab (ebpmon) is the evidence source to confirm L365 payloads. Do not send them without explicit approval (cleaning uses ink).
+
+## Done 2026-12-03: ESC/P raster framing codec
+`epsonctl_core` now has `escp.h`/`escp.c` (job preamble A/B, flush block, page header, `ESC ( v`, `ESC i` band, page/job end), byte-compared in `escp_test` against the vendor Linux library stream that printed on the L365 (observed). Not yet: halftoning (colour to 2-bit planes + interlace schedule), PDF mapping into 2892x4125 minus margins, maintenance commands.
