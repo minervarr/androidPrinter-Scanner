@@ -187,3 +187,6 @@ The A4 colour test prints with faint horizontal lines about every 1 cm (Draft an
 
 ## Scanner breakthrough 2026-12-03: command channel found
 Classic ESC/I commands work as raw bytes inside `IS 20/0` writes after a `IS 21/0` lock (see `live-observations-2026-12-02.md`, "fourth probe"). `ESC I`, `ESC ?`, `ESC F`, `ESC f` answered. Steps 1 of "Next steps" (NT session start) is superseded: NT frames are not needed. Next: decode `ESC I`/`ESC f` bodies, then parameter setting (`ESC C/D/R/A/...`) and image data (`ESC G`), one command at a time with unlock in `finally`; set commands need a reply plan because an unanswered request holds the lock for about 35 s.
+
+## Done 2026-12-03: page layout (`layout.h`)
+`ec_layout_a4_bordered` (paper 2976x4209, printable 2892x4125, origin 42,42 = 3 mm) and `ec_layout_place` (fit or 1:1, centred) implement the user's request to subtract the measured margins when mapping PDF pages. Pure arithmetic, tested; PDF rasterisation itself and halftoning remain.
