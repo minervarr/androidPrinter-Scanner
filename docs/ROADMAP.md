@@ -190,3 +190,6 @@ Classic ESC/I commands work as raw bytes inside `IS 20/0` writes after a `IS 21/
 
 ## Done 2026-12-03: page layout (`layout.h`)
 `ec_layout_a4_bordered` (paper 2976x4209, printable 2892x4125, origin 42,42 = 3 mm) and `ec_layout_place` (fit or 1:1, centred) implement the user's request to subtract the measured margins when mapping PDF pages. Pure arithmetic, tested; PDF rasterisation itself and halftoning remain.
+
+## Done 2026-12-03: first-party halftoner (`halftone.h`)
+Floyd-Steinberg RGB -> 4 planes of 2-bit density (C,M,Y,K), clean-room, unvalidated against the printer (dot-size mapping and the vendor interlace schedule unknown). Remaining print work: interlace/band scheduler that feeds `escp.h`, PDF rasterisation, maintenance payloads. Scan work is blocked on the printer coming back after the hang.
