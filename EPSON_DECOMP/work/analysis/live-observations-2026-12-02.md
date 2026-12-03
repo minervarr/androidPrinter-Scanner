@@ -145,3 +145,6 @@ Throughput: one line per round trip (about 0.1 s); a 1752-line page takes about 
 
 ## Probe 2026-12-03 (ninth): full A4 page scanned as two strips (observed)
 Planned with `ec_scan_strips(1240, 1752, 3)`: strip 1 = y 0, 1072 lines; strip 2 = y 1072, 680 lines (both 3720 bytes/line, 150 dpi RGB). Joined image 1240x1752, no visible seam (blank white sheet with specks). A strip requested while the printer was still printing my test page returned no data (`lines 0`); the same strip succeeded once the printer was idle (SNMP status 3). So the scanner and printer engines share a busy state: do not scan during a print job (observed once, cause inferred).
+
+## Probe 2026-12-03 (tenth): C session driver validated live (observed)
+`epsonctl-scan` (core `ec_scan_run` + POSIX TCP transport) scanned 304x304 at 150 dpi and then a full 1240x1752 page at 150 dpi in two strips; both returned `EC_SCAN_OK`, file sizes exactly header + w*h*3, scanner unlocked afterwards. The driver is not pipelined (about 3 minutes per full page).
