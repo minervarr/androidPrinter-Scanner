@@ -28,3 +28,8 @@ Printable area reported by the library for A4 bordered: 2892 x 4125 (equals the 
 Row data is PackBits (`ESC i` comp=1): control `0x00..0x7F` = n+1 literals, `0x81..0xFF` = repeat 257-c times; `0x80` not seen. Bits per pixel byte = 2 in all jobs seen. Bands are 60 rows of up to 724 bytes (about 2896 pixels at 2 bits).
 
 Not yet decoded: the exact meaning of `ESC ( c`, `ESC ( D`, `ESC ( v` values and the interlace schedule. Not validated on the printer.
+
+## Live print results (2026-12-03, vendor-library streams sent to TCP 9100, user-observed)
+- A4 plain Draft and Standard jobs printed. Bands appeared in the expected colours (red, green, black ramp), which supports colour bytes 0 = black, 1 = magenta, 2 = cyan, 4 = yellow (observed on paper, user-reported). Standard was more vivid than Draft.
+- Faint horizontal lines about every 1 cm appeared in both Draft and Standard (user-reported). Not stream-specific as far as known; candidates are dried nozzles or feed calibration. Not yet resolved.
+- Margins as measured by the user: 3 mm left/top/bottom, 4 to 5 mm on the other side, consistent with the 2892 x 4125 printable area plus a paper guide offset. A Borderless=On job (3048 x 4322 printable) was sent afterwards.
