@@ -196,3 +196,4 @@ Floyd-Steinberg RGB -> 4 planes of 2-bit density (C,M,Y,K), clean-room, unvalida
 
 ## Milestone 2026-12-03: first complete scan over the network
 Lock -> ESC C/D/R/A (two-step setters) -> ESC G -> 456-byte line blocks with ACK -> unlock; 152x152 px at 75 dpi returned a real RGB image. Open for scanning: higher resolutions and full-page area (max 10200x14040 at 1200 dpi from `ESC I`), ADF/duplex and the Windows GUI options (needs the remaining ESC/I commands: `ESC Z` gamma, `ESC L` etc.), the end-of-image/cancel handshake, a C session driver in the core.
+Scan update: one `ESC G` is limited to roughly 4-5 MB of pixel data; full pages are scanned as strips with a y origin in `ESC A` (observed). The C session driver must strip automatically.
