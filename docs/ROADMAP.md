@@ -184,3 +184,6 @@ The A4 colour test prints with faint horizontal lines about every 1 cm (Draft an
 
 ## Done 2026-12-03: ESC/P raster framing codec
 `epsonctl_core` now has `escp.h`/`escp.c` (job preamble A/B, flush block, page header, `ESC ( v`, `ESC i` band, page/job end), byte-compared in `escp_test` against the vendor Linux library stream that printed on the L365 (observed). Not yet: halftoning (colour to 2-bit planes + interlace schedule), PDF mapping into 2892x4125 minus margins, maintenance commands.
+
+## Scanner breakthrough 2026-12-03: command channel found
+Classic ESC/I commands work as raw bytes inside `IS 20/0` writes after a `IS 21/0` lock (see `live-observations-2026-12-02.md`, "fourth probe"). `ESC I`, `ESC ?`, `ESC F`, `ESC f` answered. Steps 1 of "Next steps" (NT session start) is superseded: NT frames are not needed. Next: decode `ESC I`/`ESC f` bodies, then parameter setting (`ESC C/D/R/A/...`) and image data (`ESC G`), one command at a time with unlock in `finally`; set commands need a reply plan because an unanswered request holds the lock for about 35 s.

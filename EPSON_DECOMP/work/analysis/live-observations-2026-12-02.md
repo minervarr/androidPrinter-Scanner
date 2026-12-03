@@ -110,3 +110,14 @@ Sequence on TCP 1865 (scanner address taken from an ENPC reply, not recorded): r
 
 ## Probe 2026-12-03 (third): NT 11 without a lock (observed)
 Banner (idle) -> `NT 11 00 00` frame immediately, no lock -> **connection reset by the scanner** (no reply); fresh banner afterwards idle. So an `NT` frame outside a lock session is rejected by dropping the connection, and inside a lock session it is answered with `IS 90 ... a0`. Neither path yielded a valid `NT` answer; the commands that work on the wire so far are `IS 21/0` lock (ACK `06`), `IS 21/1` unlock, and the `IS 20` write layer (header only). No state is left behind by the no-lock attempt (safe to repeat).
+
+## Probe 2026-12-03 (fourth): classic ESC/I as an `IS 20/0` write WORKS (observed)
+Sequence: banner (idle) -> lock `IS 21/0` timeout 30 (ACK 06) -> `IS 20 00 00 0C <u32 BE cmdlen+8> 0000 | <u32 BE cmdlen> <u32 BE expected reply len> | <raw ESC command>` -> reply header `IS A0 00 30 0C <u32 BE n> 0000` + n body bytes -> unlock `IS 21/1` (finally). This is the carrier the earlier probes missed: raw classic ESC/I bytes, **not** `NT` frames and not the SANE-epsonds `INFOx...` text. The expected-reply length in the request must equal what the device will send (4 for the 4-byte header, 23 for header + 19).
+| Command | expected len | Reply body (observed) | Reading (inferred) |
+| --- | --- | --- | --- |
+| `ESC I` (1B 49) | 23 | `02 02 13 00 | 44 37 52 4B 00 52 2C 01 52 58 02 52 B0 04 41 D8 27 D8 36` | STX, status 02, u16 LE data len 0x13 (19), identity data starting `D7` (level 'D', rev 7); rest is a record list (`R` entries) not yet decoded |
+| `ESC ?` (1B 3F) | 32 | `02 02 1C 00 | "EPSON   PID 08D2        1.00"` (28 bytes) | model/PID 08D2 (matches the USB PID) and firmware text `1.00` |
+| `ESC F` (1B 46) | 4 | `02 02 00 00` | status reply with 0 data bytes |
+| `ESC f` (1B 66) | 4 | `02 02 2A 00` | header announcing 42 data bytes (body not fetched yet) |
+Not tried: `ESC q`, `ESC L` (a probe with `ESC L`, which is a set command, got no body and left the lock held until it timed out about 35 s later; a banner poll then read idle again, so no power cycle is needed). Do not send set-type commands without a reply plan. Next: fetch `ESC f` body, decode the `ESC I` record list, then `ESC C`/`ESC D`/`ESC Z`-style scan parameters per the public ESC/I references, one command at a time with an unlock in `finally`.
+Codec: `ec_esci_write_build` and `ec_esci_reply_parse` in `esci_frame.h`, tested with these vectors.
