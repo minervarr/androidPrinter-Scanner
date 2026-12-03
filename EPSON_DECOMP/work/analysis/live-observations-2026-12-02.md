@@ -148,3 +148,8 @@ Planned with `ec_scan_strips(1240, 1752, 3)`: strip 1 = y 0, 1072 lines; strip 2
 
 ## Probe 2026-12-03 (tenth): C session driver validated live (observed)
 `epsonctl-scan` (core `ec_scan_run` + POSIX TCP transport) scanned 304x304 at 150 dpi and then a full 1240x1752 page at 150 dpi in two strips; both returned `EC_SCAN_OK`, file sizes exactly header + w*h*3, scanner unlocked afterwards. The driver is not pipelined (about 3 minutes per full page).
+
+## Probe 2026-12-03 (eleventh): `FS I` extended identity (observed read-only)
+`IS 20/0` write of `1C 49` with expected reply 80 returned 80 bytes (expected 4 returns only the first 4 bytes `44 37 00 00`):
+`44 37 00 00 | B0 04 00 00 | 4B 00 00 00 | B0 04 00 00 | F0 7F 00 00 | D8 27 00 00 | D8 36 00 00 | 00 x20 | 01 00 | "PID 08D2" + 8 spaces | "1.00" | 10 08 | 00 x12`.
+Reading (inferred from values matching `ESC I`): `D` `7` level/revision; u32 LE 1200 (max resolution), 75 (min), 1200 (max y?), 0x7FF0 = 32752 (possibly a transfer/line limit), 10200 and 14040 (max width and height at 1200 dpi, same as `ESC I`); then model text and firmware `1.00`; trailing `10 08` flags unknown (candidate for ADF/duplex/lamp capability bits). Not yet found: the commands for document feeder/duplex selection and gamma. Candidate classic commands are `ESC e` (option/ADF control), `ESC Z`/`ESC z` (gamma), `ESC t`; each is a set command and needs the two-step ACK form with a confirmed parameter format before sending.
