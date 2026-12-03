@@ -193,3 +193,6 @@ Classic ESC/I commands work as raw bytes inside `IS 20/0` writes after a `IS 21/
 
 ## Done 2026-12-03: first-party halftoner (`halftone.h`)
 Floyd-Steinberg RGB -> 4 planes of 2-bit density (C,M,Y,K), clean-room, unvalidated against the printer (dot-size mapping and the vendor interlace schedule unknown). Remaining print work: interlace/band scheduler that feeds `escp.h`, PDF rasterisation, maintenance payloads. Scan work is blocked on the printer coming back after the hang.
+
+## Milestone 2026-12-03: first complete scan over the network
+Lock -> ESC C/D/R/A (two-step setters) -> ESC G -> 456-byte line blocks with ACK -> unlock; 152x152 px at 75 dpi returned a real RGB image. Open for scanning: higher resolutions and full-page area (max 10200x14040 at 1200 dpi from `ESC I`), ADF/duplex and the Windows GUI options (needs the remaining ESC/I commands: `ESC Z` gamma, `ESC L` etc.), the end-of-image/cancel handshake, a C session driver in the core.

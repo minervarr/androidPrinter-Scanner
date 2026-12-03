@@ -127,3 +127,11 @@ Codec: `ec_esci_write_build` and `ec_esci_reply_parse` in `esci_frame.h`, tested
 - Set commands answer a **1-byte ACK 06** when the expected reply length is 1 (`ESC C 01`, `ESC C 13` both ACKed). The earlier `ESC L` stall was an expected-length mismatch, so "expected length = real reply length" is the rule.
 - `ESC q` with expected 4 produced no body (stall, healed by the lock timeout).
 - I then sent `1B 40 13` (ESC @ plus a stray byte, a scripting mistake: the `:1` suffix was parsed after an unspaced hex string) and `1B 44 08`; the second got no reply, and about two minutes later the printer no longer answered ping or TCP 1865 at all (observed). Likely a firmware hang from the malformed input; a power cycle by the user is needed. Lesson: never send bytes that are not a whole known command; keep the script's command table explicit.
+
+## Probe 2026-12-03 (sixth): FIRST COMPLETE SCAN (observed)
+Printer/scanner back after the power cycle (banner idle). Full session on TCP 1865, every step ACKed:
+`IS 21/0` lock (30 s) -> setters, each as TWO `IS 20/0` writes (command then parameter, expected reply 1, answer `06`): `ESC C` / `13` (RGB), `ESC D` / `08` (8 bit), `ESC R` / `4B 00 4B 00` (75 dpi x 75 dpi), `ESC A` / `00 00 00 00 98 00 98 00` (origin 0,0, size 152 x 152 px) -> `ESC G` (expected reply 4) -> `02 0A C8 01` = STX, status 0x0A, u16 LE data length 456 (= 152 px x 3 bytes) -> read 456 bytes of RGB pixels (an `IS 20/0` write with empty command and expected length 456) -> host sends `06` (expected reply 4) -> next 4-byte header, repeat. 152 lines were received, then no further header (end of image); unlock `IS 21/1`; banner idle afterwards.
+- `ESC A` with 150 x 150 was **NAKed (15)**; 152 x 152 ACKed (multiple-of-8 size, inferred).
+- Earlier hang: `ESC D 08` as ONE write of 3 bytes never answered; the setters are two-step (command, then parameter). The `ESC @ 13` stray-byte scripting error is the likely cause of the earlier hang.
+- Result: 152 x 152 RGB image of the flatbed (white paper with specks), values 123..255. Pixel data is plain interleaved RGB.
+Codec: `ec_esci_cmd_build`, `ec_esci_param_res`, `ec_esci_param_area`, `ec_esci_data_header_parse` (tested with these bytes). Driver script: `epsonctl/tools/scan_probe.py`.
